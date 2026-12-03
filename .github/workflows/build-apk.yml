@@ -1,0 +1,82 @@
+name: CepteDeneme Android APK Derle
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depo dosyalarını indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Java 21 (Temurin) kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Web dosyalarını (www) hazırla
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Capacitor ve Android bildirim eklentisini kur
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
+          npx cap init "CepteDeneme" "com.ceptedeneme.app" --web-dir=www
+          npx cap add android
+
+      - name: İkon ve Splash görselleri varsa otomatik uygula
+        run: |
+          if [ -f "icon.png" ] || [ -f "splash.png" ]; then
+            mkdir -p assets
+            [ -f "icon.png" ] && cp icon.png assets/icon.png
+            [ -f "splash.png" ] && cp splash.png assets/splash.png
+            npm install --no-save @capacitor/assets
+            npx capacitor-assets generate --android || true
+          fi
+
+      - name: Android 13+ bildirim izinlerini ekle
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            const perms = [
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.RECEIVE_BOOT_COMPLETED"
+            ];
+            for (const perm of perms) {
+              if (!xml.includes(perm)) {
+                xml = xml.replace("<application", `<uses-permission android:name="${perm}" />\n    <application`);
+              }
+            }
+            fs.writeFileSync(p, xml, "utf8");
+          '
+
+      - name: Capacitor Android projesini eşitle
+        run: npx cap sync android
+
+      - name: Android APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../CepteDeneme.apk
+
+      - name: Hazır APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CepteDeneme-APK
+          path: CepteDeneme.apk

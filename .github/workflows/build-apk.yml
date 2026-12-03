@@ -33,12 +33,11 @@
 },
 {
 "name": "Ikon ve Splash uygula",
-"run": "if [ -f icon.png ] || [ -f icon.jpg ] || [ -f splash.png ] || [ -f splash.jpg ]; then mkdir -p assets && npm install --no-save @capacitor/assets sharp && node -e 'const fs=require("fs"),sharp=require("sharp");(async()=>{const ic=fs.existsSync("icon.png")?"icon.png":(fs.existsSync("icon.jpg")?"icon.jpg":null);const sp=fs.existsSync("splash.png")?"splash.png":(fs.existsSync("splash.jpg")?"splash.jpg":null);if(ic)await sharp(ic).resize(1024,1024,{fit:"cover"}).png().toFile("assets/icon.png");if(sp)await sharp(sp).resize(2732,2732,{fit:"cover"}).png().toFile("assets/splash.png");})();' && (npx capacitor-assets generate --android || true); fi"
+"run": "if [ -f icon.png ] || [ -f icon.jpg ] || [ -f splash.png ] || [ -f splash.jpg ]; then mkdir -p assets && npm install --no-save @capacitor/assets sharp && node -e 'const a=process.argv,fs=require(a[1]),sharp=require(a[2]);(async()=>{const ic=fs.existsSync(a[3])?a[3]:(fs.existsSync(a[4])?a[4]:null);const sp=fs.existsSync(a[5])?a[5]:(fs.existsSync(a[6])?a[6]:null);if(ic)await sharp(ic).resize(1024,1024,{fit:a[9]}).png().toFile(a[7]);if(sp)await sharp(sp).resize(2732,2732,{fit:a[9]}).png().toFile(a[8]);})();' fs sharp icon.png icon.jpg splash.png splash.jpg assets/icon.png assets/splash.png cover && (npx capacitor-assets generate --android || true); fi"
 },
 {
 "name": "Android 13+ bildirim izinlerini ekle",
-"run": "node -e 'const fs=require("fs"),
-q=String.fromCharCode(34),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");["android.permission.POST_NOTIFICATIONS","android.permission.SCHEDULE_EXACT_ALARM","android.permission.RECEIVE_BOOT_COMPLETED"].forEach(m=>{if(!x.includes(m))x=x.replace("<application","<uses-permission android:name="+q+m+q+" /> <application");});fs.writeFileSync(p,x,"utf8");'"
+"run": "node -e 'const fs=require(process.argv[1]),q=String.fromCharCode(34),a=process.argv,p=a[2];let x=fs.readFileSync(p,a[3]);a.slice(7).forEach(m=>{if(!x.includes(m))x=x.replace(a[4],a[5]+q+m+q+a[6]);});fs.writeFileSync(p,x,a[3]);' fs android/app/src/main/AndroidManifest.xml utf8 '<application' ' <application' android.permission.POST_NOTIFICATIONS android.permission.SCHEDULE_EXACT_ALARM android.permission.RECEIVE_BOOT_COMPLETED"
 },
 {
 "name": "Capacitor Android projesini esitle",
@@ -46,7 +45,7 @@ q=String.fromCharCode(34),p="android/app/src/main/AndroidManifest.xml";let x=fs.
 },
 {
 "name": "Android APK derle",
-"run": "cd android && ([ -n "$ANDROID_HOME" ] && echo "sdk.dir=$ANDROID_HOME" > local.properties || true) && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --warning-mode=none --stacktrace && cp app/build/outputs/apk/debug/app-debug.apk ../CepteDeneme.apk"
+"run": "cd android && (printenv ANDROID_HOME >/dev/null && echo sdk.dir=$ANDROID_HOME > local.properties || true) && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --warning-mode=none --stacktrace && cp app/build/outputs/apk/debug/app-debug.apk ../CepteDeneme.apk"
 },
 {
 "name": "Hazir APK dosyasini yukle",

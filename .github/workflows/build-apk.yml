@@ -1,100 +1,59 @@
-name: CepteDeneme Android APK Derle
-
-on:
-push:
-branches: [ main ]
-workflow_dispatch:
-
-jobs:
-build-apk:
-runs-on: ubuntu-latest
-
-steps:
-  - name: Depo dosyalarını indir
-    uses: actions/checkout@v4
-
-  - name: Node.js 22 kur
-    uses: actions/setup-node@v4
-    with:
-      node-version: '22'
-
-  - name: Java 21 (Temurin) kur
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '21'
-
-  - name: Android SDK kur ve lisansları onayla
-    uses: android-actions/setup-android@v3
-
-  - name: Web dosyalarını (www) hazırla
-    run: |
-      mkdir -p www
-      cp index.html www/index.html
-
-  - name: Capacitor 7 ve Android bildirim eklentisini kur
-    run: |
-      npm init -y
-      npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7
-      npx cap init "CepteDeneme" "com.ceptedeneme.app" --web-dir=www
-      npx cap add android
-
-  - name: İkon ve Splash görsellerini gerçek PNG yap ve uygula
-    run: |
-      if [ -f "icon.png" ] || [ -f "icon.jpg" ] || [ -f "splash.png" ] || [ -f "splash.jpg" ]; then
-        mkdir -p assets
-        npm install --no-save @capacitor/assets sharp
-        node -e '
-          const fs = require("fs");
-          const sharp = require("sharp");
-          (async () => {
-            const iconSrc = fs.existsSync("icon.png") ? "icon.png" : (fs.existsSync("icon.jpg") ? "icon.jpg" : null);
-            const splashSrc = fs.existsSync("splash.png") ? "splash.png" : (fs.existsSync("splash.jpg") ? "splash.jpg" : null);
-            if (iconSrc) {
-              await sharp(iconSrc).resize(1024, 1024, { fit: "cover" }).png().toFile("assets/icon.png");
-            }
-            if (splashSrc) {
-              await sharp(splashSrc).resize(2732, 2732, { fit: "cover" }).png().toFile("assets/splash.png");
-            }
-          })();
-        '
-        npx capacitor-assets generate --android || true
-      fi
-
-  - name: Android 13+ bildirim izinlerini ekle
-    run: |
-      node -e '
-        const fs = require("fs");
-        const p = "android/app/src/main/AndroidManifest.xml";
-        let xml = fs.readFileSync(p, "utf8");
-        const perms = [
-          "android.permission.POST_NOTIFICATIONS",
-          "android.permission.SCHEDULE_EXACT_ALARM",
-          "android.permission.RECEIVE_BOOT_COMPLETED"
-        ];
-        for (const perm of perms) {
-          if (!xml.includes(perm)) {
-            xml = xml.replace("<application", `<uses-permission android:name="${perm}" />\n    <application`);
-          }
-        }
-        fs.writeFileSync(p, xml, "utf8");
-      '
-
-  - name: Capacitor Android projesini eşitle
-    run: npx cap sync android
-
-  - name: Android APK derle
-    run: |
-      cd android
-      if [ -n "$ANDROID_HOME" ]; then
-        echo "sdk.dir=$ANDROID_HOME" > local.properties
-      fi
-      chmod +x gradlew
-      ./gradlew assembleDebug --no-daemon --warning-mode=none --stacktrace
-      cp app/build/outputs/apk/debug/app-debug.apk ../CepteDeneme.apk
-
-  - name: Hazır APK dosyasını yükle
-    uses: actions/upload-artifact@v4
-    with:
-      name: CepteDeneme-APK
-      path: CepteDeneme.apk
+{
+"name": "CepteDeneme Android APK Derle",
+"on": ["push", "workflow_dispatch"],
+"jobs": {
+"build-apk": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Depo dosyalarini indir",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Node.js 22 kur",
+"uses": "actions/setup-node@v4",
+"with": { "node-version": "22" }
+},
+{
+"name": "Java 21 kur",
+"uses": "actions/setup-java@v4",
+"with": { "distribution": "temurin", "java-version": "21" }
+},
+{
+"name": "Android SDK kur",
+"uses": "android-actions/setup-android@v3"
+},
+{
+"name": "Web dosyalarini hazirla",
+"run": "mkdir -p www && cp index.html www/index.html"
+},
+{
+"name": "Capacitor 7 ve bildirim eklentisini kur",
+"run": "npm init -y && npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 && npx cap init CepteDeneme com.ceptedeneme.app --web-dir=www && npx cap add android"
+},
+{
+"name": "Ikon ve Splash uygula",
+"run": "if [ -f icon.png ] || [ -f icon.jpg ] || [ -f splash.png ] || [ -f splash.jpg ]; then mkdir -p assets && npm install --no-save @capacitor/assets sharp && node -e 'const fs=require("fs"),sharp=require("sharp");(async()=>{const ic=fs.existsSync("icon.png")?"icon.png":(fs.existsSync("icon.jpg")?"icon.jpg":null);const sp=fs.existsSync("splash.png")?"splash.png":(fs.existsSync("splash.jpg")?"splash.jpg":null);if(ic)await sharp(ic).resize(1024,1024,{fit:"cover"}).png().toFile("assets/icon.png");if(sp)await sharp(sp).resize(2732,2732,{fit:"cover"}).png().toFile("assets/splash.png");})();' && (npx capacitor-assets generate --android || true); fi"
+},
+{
+"name": "Android 13+ bildirim izinlerini ekle",
+"run": "node -e 'const fs=require("fs"),
+q=String.fromCharCode(34),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");["android.permission.POST_NOTIFICATIONS","android.permission.SCHEDULE_EXACT_ALARM","android.permission.RECEIVE_BOOT_COMPLETED"].forEach(m=>{if(!x.includes(m))x=x.replace("<application","<uses-permission android:name="+q+m+q+" /> <application");});fs.writeFileSync(p,x,"utf8");'"
+},
+{
+"name": "Capacitor Android projesini esitle",
+"run": "npx cap sync android"
+},
+{
+"name": "Android APK derle",
+"run": "cd android && ([ -n "$ANDROID_HOME" ] && echo "sdk.dir=$ANDROID_HOME" > local.properties || true) && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --warning-mode=none --stacktrace && cp app/build/outputs/apk/debug/app-debug.apk ../CepteDeneme.apk"
+},
+{
+"name": "Hazir APK dosyasini yukle",
+"uses": "actions/upload-artifact@v4",
+"with": { "name": "CepteDeneme-APK", "path": "CepteDeneme.apk" }
+}
+]
+}
+}
+}

@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CepteDeneme">
+    <title>CepteDeneme - TYT Hızlı Soru Çözüm Arenası</title>
+
+    <!-- Dinamik PWA Manifest & İkon (Tek Dosya Uyumlu) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%23d946ef'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial,sans-serif' font-weight='900' font-size='210' fill='white'%3ECD%3C/text%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6366f1 0%, #d946ef 50%, #f97316 100%);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Splash Screen Animasyonları */
+        @keyframes splashLogoPop {
+            0% { opacity: 0; transform: scale(0.65) translateY(16px); }
+            65% { opacity: 1; transform: scale(1.06) translateY(-3px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes splashFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes splashBarFill {
+            0% { width: 0%; }
+            40% { width: 52%; }
+            80% { width: 88%; }
+            100% { width: 100%; }
+        }
+        @keyframes splashOrbPulse {
+            0%, 100% { transform: scale(1); opacity: 0.55; }
+            50% { transform: scale(1.14); opacity: 0.85; }
+        }
+        .splash-logo-anim {
+            animation: splashLogoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, splashFloat 2.4s ease-in-out 0.65s infinite;
+        }
+        .splash-bar-anim {
+            animation: splashBarFill 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .splash-orb {
+            animation: splashOrbPulse 3s ease-in-out infinite;
+        }
+        .splash-exit {
+            opacity: 0 !important;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        /* Özel Animasyonlar */
+        @keyframes pulseDanger {
+            0%, 100% { transform: scale(1); background-color: #fee2e2; color: #dc2626; border-color: #ef4444; }
+            50% { transform: scale(1.06); background-color: #dc2626; color: #ffffff; border-color: #b91c1c; }
+        }
+        .timer-danger {
+            animation: pulseDanger 0.85s infinite ease-in-out;
+        }
+
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popSuccess 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.36s ease-in-out;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question-enter {
+            animation: fadeSlideUp 0.24s ease-out forwards;
+        }
+
+        @keyframes slideDownBanner {
+            from { opacity: 0; transform: translate(-50%, -18px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .banner-enter {
+            animation: slideDownBanner 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* ÖSYM Gerçek Sınav Kağıdı Stili */
+        .osym-paper {
+            font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+            background-color: #fffef9;
+            background-image: radial-gradient(rgba(15, 23, 42, 0.035) 0.5px, transparent 0.5px);
+            background-size: 14px 14px;
+            color: #111111;
+            border: 1.5px solid #cbd5e1;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+        }
+        .osym-header-rule {
+            border-bottom: 2px solid #1e293b;
+            box-shadow: 0 2px 0 0 #fffef9, 0 3px 0 0 #64748b;
+        }
+        .osym-question-body {
+            font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #111111;
+            text-align: justify;
+            hyphens: auto;
+            letter-spacing: -0.01em;
+        }
+        .osym-option-btn {
+            font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: #111111;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background-color: transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+        .osym-option-btn:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center text-slate-800 p-0 sm:p-4">
+
+    <!-- Uygulama İçi Bildirim Bandı (Her Ortamda Çalışır) -->
+    <div id="inapp-notif-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm">
+        <div onclick="window.openPendingNotifQuestion()" class="banner-enter cursor-pointer bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-3.5 shadow-2xl border border-fuchsia-400/50 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-400 flex items-center justify-center shrink-0 shadow-md">
+                <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-extrabold text-amber-300 tracking-wide uppercase">Yeni sorunuz var</p>
+                    <span class="text-[10px] text-slate-400 font-semibold">Şimdi</span>
+                </div>
+                <p id="inapp-notif-text" class="text-xs text-slate-100 font-medium truncate mt-0.5">Soruyu açmak için dokun!</p>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); window.dismissInAppBanner();" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Ana Uygulama Konteyneri -->
+    <div id="app" class="relative w-full max-w-md min-h-screen sm:min-h-[820px] sm:max-h-[900px] sm:my-2 bg-gradient-to-b from-white via-fuchsia-50/40 to-indigo-50/60 sm:rounded-[32px] shadow-2xl overflow-hidden flex flex-col border border-white/60">
+
+        <!-- SPLASH EKRANI -->
+        <div id="splash-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-white px-8 transition-all duration-500">
+            <div class="splash-orb absolute w-64 h-64 rounded-full bg-fuchsia-500/25 blur-3xl -top-10 -right-10"></div>
+            <div class="splash-orb absolute w-64 h-64 rounded-full bg-orange-400/20 blur-3xl -bottom-10 -left-10"></div>
+
+            <div class="splash-logo-anim relative flex flex-col items-center text-center">
+                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-400 p-1 shadow-2xl mb-5">
+                    <div class="w-full h-full rounded-[20px] bg-indigo-950/85 flex items-center justify-center">
+                        <i data-lucide="book-open-check" class="w-12 h-12 text-amber-300"></i>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 bg-clip-text text-transparent">
+                    CepteDeneme
+                </h1>
+                <p class="text-sm font-semibold text-fuchsia-100/90 mt-1">TYT Sınav Dostun!</p>
+            </div>
+
+            <div class="w-56 mt-10">
+                <div class="h-2 w-full bg-white/15 rounded-full overflow-hidden">
+                    <div class="splash-bar-anim h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-400"></div>
+                </div>
+                <p class="text-[11px] text-center text-fuchsia-200/80 font-medium mt-2.5 tracking-wide">
+                    1000 ÖSYM Tarzı Soru Hazırlanıyor...
+                </p>
+            </div>
+        </div>
+
+        <!-- ==================== 1. ANA EKRAN ==================== -->
+        <section id="screen-home" class="flex-1 flex flex-col overflow-y-auto no-scrollbar p-5 pb-6">
+            <!-- Üst Bar -->
+            <header class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-fuchsia-500 to-orange-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/30">
+                        <i data-lucide="zap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-indigo-700 via-fuchsia-600 to-orange-500 bg-clip-text text-transparent leading-none">
+                            CepteDeneme
+                        </h1>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">TYT Hızlı Soru Pratiği</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-sound" onclick="window.toggleSound()" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-indigo-100 flex items-center justify-center text-indigo-600 hover:bg-indigo-50 active:scale-95 transition" title="Ses Aç/Kapat">
+                    <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+            </header>
+
+            <!-- Rekor & Havuz Kartı -->
+            <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 p-4 text-white shadow-lg shadow-indigo-500/25 mb-4 flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-1.5 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                        <span>En Yüksek TYT Neti</span>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span id="home-best-net" class="text-2xl font-black">0.00</span>
+                        <span class="text-xs text-indigo-100 font-medium">Net</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="home-pool-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold text-white border border-white/25">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span id="home-pool-count">1000 Özgün Soru</span>
+                    </span>
+                    <p class="text-[10px] text-indigo-100/90 mt-1 font-medium">ÖSYM Sınav Kağıdı Modu</p>
+                </div>
+            </div>
+
+            <!-- Soru Başına Süre Seçimi -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <i data-lucide="timer" class="w-4 h-4 text-fuchsia-600"></i>
+                        Soru Başına Süre
+                    </h2>
+                    <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Her soruda yenilenir</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-duration="1" onclick="window.selectDuration(1)" class="duration-btn group relative rounded-2xl p-3 border-2 transition-all duration-150 flex flex-col items-center justify-center bg-white border-slate-200 hover:border-indigo-300">
+                        <span class="text-xl font-black leading-none">1</span>
+                        <span class="text-[11px] font-bold mt-1 opacity-80">Dakika</span>
+                    </button>
+                    <button type="button" data-duration="3" onclick="window.selectDuration(3)" class="duration-btn group relative rounded-2xl p-3 border-2 transition-all duration-150 flex flex-col items-center justify-center bg-white border-slate-200 hover:border-indigo-300">
+                        <span class="text-xl font-black leading-none">3</span>
+                        <span class="text-[11px] font-bold mt-1 opacity-80">Dakika</span>
+                    </button>
+                    <button type="button" data-duration="5" onclick="window.selectDuration(5)" class="duration-btn group relative rounded-2xl p-3 border-2 transition-all duration-150 flex flex-col items-center justify-center bg-white border-slate-200 hover:border-indigo-300">
+                        <span class="text-xl font-black leading-none">5</span>
+                        <span class="text-[11px] font-bold mt-1 opacity-80">Dakika</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ders Seçimi -->
+            <div class="mb-4">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5 mb-2">
+                    <i data-lucide="book-open" class="w-4 h-4 text-orange-500"></i>
+                    Ders Seçimi
+                </h2>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" data-subject="Karışık" onclick="window.selectSubject('Karışık')" class="subject-btn col-span-2 rounded-2xl p-3 border-2 transition-all flex items-center justify-between bg-white border-slate-200">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white flex items-center justify-center shadow-sm">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </span>
+                            <div class="text-left">
+                                <div class="text-sm font-extrabold">Karışık TYT</div>
+                                <div class="text-[11px] opacity-75 font-medium">Tüm derslerden rastgele</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">1000</span>
+                    </button>
+
+                    <button type="button" data-subject="Türkçe" onclick="window.selectSubject('Türkçe')" class="subject-btn rounded-2xl p-3 border-2 transition-all flex items-center gap-2.5 bg-white border-slate-200">
+                        <span class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                        </span>
+                        <div class="text-left min-w-0">
+                            <div class="text-sm font-extrabold truncate">Türkçe</div>
+                            <div class="text-[11px] opacity-75 font-semibold">250 Soru</div>
+                        </div>
+                    </button>
+
+                    <button type="button" data-subject="Matematik" onclick="window.selectSubject('Matematik')" class="subject-btn rounded-2xl p-3 border-2 transition-all flex items-center gap-2.5 bg-white border-slate-200">
+                        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </span>
+                        <div class="text-left min-w-0">
+                            <div class="text-sm font-extrabold truncate">Matematik</div>
+                            <div class="text-[11px] opacity-75 font-semibold">250 Soru</div>
+                        </div>
+                    </button>
+
+                    <button type="button" data-subject="Fen Bilimleri" onclick="window.selectSubject('Fen Bilimleri')" class="subject-btn rounded-2xl p-3 border-2 transition-all flex items-center gap-2.5 bg-white border-slate-200">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                        </span>
+                        <div class="text-left min-w-0">
+                            <div class="text-sm font-extrabold truncate">Fen Bilimleri</div>
+                            <div class="text-[11px] opacity-75 font-semibold">250 Soru</div>
+                        </div>
+                    </button>
+
+                    <button type="button" data-subject="Sosyal Bilimler" onclick="window.selectSubject('Sosyal Bilimler')" class="subject-btn rounded-2xl p-3 border-2 transition-all flex items-center gap-2.5 bg-white border-slate-200">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="globe-2" class="w-4 h-4"></i>
+                        </span>
+                        <div class="text-left min-w-0">
+                            <div class="text-sm font-extrabold truncate">Sosyal Bilimler</div>
+                            <div class="text-[11px] opacity-75 font-semibold">250 Soru</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Soru Bildirimi Paneli (Capacitor + Web + Uygulama İçi Akıllı Destek) -->
+            <div class="mb-5 rounded-2xl bg-white border border-purple-200/80 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800">Rastgele Soru Bildirimi</h3>
+                            <p id="notif-mode-badge" class="text-[10px] font-semibold text-fuchsia-600">Hazır</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-notif-toggle" onclick="window.toggleNotifications()" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors focus:outline-none">
+                        <span id="notif-toggle-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1 flex-1">
+                        <button type="button" data-notif-min="1" onclick="window.selectNotifInterval(1)" class="notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">1 dk</button>
+                        <button type="button" data-notif-min="3" onclick="window.selectNotifInterval(3)" class="notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">3 dk</button>
+                        <button type="button" data-notif-min="5" onclick="window.selectNotifInterval(5)" class="notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">5 dk</button>
+                        <button type="button" data-notif-min="15" onclick="window.selectNotifInterval(15)" class="notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">15 dk</button>
+                    </div>
+                    <button type="button" onclick="window.triggerTestNotification()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold border border-indigo-200 transition active:scale-95 shrink-0">
+                        Test Et
+                    </button>
+                </div>
+                <p id="notif-status-text" class="text-[10.5px] text-slate-500 font-medium mt-2 leading-snug">
+                    Açıldığında belirlediğin dakikada "Yeni sorunuz var" bildirimi gelir; dokununca o soruya gider.
+                </p>
+            </div>
+
+            <!-- Başlat Butonu -->
+            <button type="button" onclick="window.startQuiz()" class="mt-auto w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 text-white font-black text-lg shadow-xl shadow-fuchsia-500/30 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+                <span>Soru Gelsin</span>
+                <i data-lucide="arrow-right-circle" class="w-6 h-6"></i>
+            </button>
+        </section>
+
+        <!-- ==================== 2. SORU ÇÖZÜM EKRANI (ÖSYM KAĞIDI) ==================== -->
+        <section id="screen-quiz" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-100">
+            <!-- Üst Bilgi Çubuğu -->
+            <div class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2 shrink-0 shadow-sm">
+                <button type="button" onclick="window.openFinishConfirm()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold border border-rose-200 flex items-center gap-1 transition active:scale-95">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    Bitir
+                </button>
+
+                <!-- Soru Başına Geri Sayım -->
+                <div id="timer-badge" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-black text-sm flex items-center gap-1.5 transition-all">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span id="timer-display">01:00</span>
+                </div>
+
+                <!-- Doğru / Yanlış Sayacı -->
+                <div class="flex items-center gap-1.5 text-xs font-extrabold">
+                    <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700" title="Doğru">✓ <span id="stat-correct">0</span></span>
+                    <span class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700" title="Yanlış">✕ <span id="stat-wrong">0</span></span>
+                </div>
+            </div>
+
+            <!-- Soru Alanı (Kaydırılabilir) -->
+            <div id="quiz-scroll-area" class="flex-1 overflow-y-auto p-3.5 pb-6 space-y-3.5">
+                <!-- ÖSYM Sınav Kağıdı Kartı -->
+                <article id="question-card" class="osym-paper rounded-xl p-4 sm:p-5 question-enter">
+                    <!-- ÖSYM Kitapçık Üst Başlığı -->
+                    <div class="osym-header-rule pb-2 mb-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-900">
+                                TYT / <span id="osym-subject-title">TÜRKÇE</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="osym-topic-label" class="text-[10px] font-semibold text-slate-600 max-w-[140px] truncate">Konu</span>
+                            <span class="w-5 h-5 rounded border border-slate-900 text-[11px] font-black flex items-center justify-center text-slate-900 bg-white">A</span>
+                        </div>
+                    </div>
+
+                    <!-- Soru Numarası ve Metni -->
+                    <div class="flex items-start gap-2 mb-3.5">
+                        <span id="question-number" class="font-bold text-[14px] text-black shrink-0 leading-[1.55]">1.</span>
+                        <div class="flex-1 osym-question-body space-y-2">
+                            <p id="question-text"></p>
+                            <p id="question-stem" class="font-bold text-black"></p>
+                        </div>
+                    </div>
+
+                    <!-- A-B-C-D-E Şıkları -->
+                    <div id="options-container" class="space-y-1.5 pl-4">
+                        <!-- JS ile doldurulur -->
+                    </div>
+                </article>
+
+                <!-- Geri Bildirim & Çözüm Açıklaması -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 border-2 shadow-sm transition-all">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="feedback-icon"></span>
+                        <h4 id="feedback-title" class="text-sm font-black"></h4>
+                    </div>
+                    <p id="feedback-explanation" class="text-xs leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- Manuel Sonraki Soru Butonu -->
+                <div id="next-action-wrap" class="hidden pt-1">
+                    <button type="button" id="btn-next-question" onclick="window.manualNextQuestion()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 text-white font-black text-base shadow-lg shadow-fuchsia-500/25 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <span>Sonraki Soru</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                    <p class="text-[10.5px] text-center text-slate-400 font-medium mt-1.5">Klavyeden Enter veya Boşluk ile de geçebilirsin</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. SONUÇ / KARNE EKRANI ==================== -->
+        <section id="screen-result" class="hidden flex-1 flex flex-col overflow-y-auto no-scrollbar p-5 pb-6">
+            <!-- Üst Tebrik Kartı -->
+            <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-orange-500 p-5 text-white text-center shadow-xl shadow-fuchsia-500/25 mb-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-2.5 border border-white/30">
+                    <i data-lucide="award" class="w-8 h-8 text-amber-300"></i>
+                </div>
+                <h2 class="text-xl font-black tracking-tight">Çalışma Karnesi</h2>
+                <p id="result-subtitle" class="text-xs text-white/85 font-medium mt-0.5">Harika bir pratik çıkardın!</p>
+
+                <div class="mt-4 bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-amber-200">TYT Netin</div>
+                    <div id="result-net" class="text-4xl font-black mt-0.5">0.00</div>
+                    <div id="result-record-badge" class="hidden inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> YENİ REKOR!
+                    </div>
+                </div>
+            </div>
+
+            <!-- İstatistik Kartları -->
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                    <div class="text-[11px] font-bold text-emerald-700">Doğru</div>
+                    <div id="res-correct" class="text-2xl font-black text-emerald-600 mt-0.5">0</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+                    <div class="text-[11px] font-bold text-rose-700">Yanlış</div>
+                    <div id="res-wrong" class="text-2xl font-black text-rose-600 mt-0.5">0</div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center">
+                    <div class="text-[11px] font-bold text-indigo-700">Başarı</div>
+                    <div id="res-accuracy" class="text-2xl font-black text-indigo-600 mt-0.5">%0</div>
+                </div>
+            </div>
+
+            <!-- Ders Bazlı Özet -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-4">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5 flex items-center gap-1.5">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+                    Ders Bazlı Performans
+                </h3>
+                <div id="result-subject-breakdown" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Hatalarından Öğren -->
+            <div id="wrong-review-section" class="hidden bg-white rounded-2xl border border-rose-200 p-4 shadow-sm mb-4">
+                <button type="button" onclick="window.toggleWrongReviewList()" class="w-full flex items-center justify-between text-left">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
+                        <i data-lucide="book-marked" class="w-4 h-4"></i>
+                        Hatalarından Öğren (<span id="wrong-review-count">0</span>)
+                    </span>
+                    <i id="wrong-review-chevron" data-lucide="chevron-down" class="w-4 h-4 text-rose-500 transition-transform"></i>
+                </button>
+                <div id="wrong-review-list" class="hidden mt-3 space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Alt Butonlar -->
+            <div class="mt-auto grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="window.goHome()" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-extrabold text-sm hover:bg-slate-50 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    Ana Sayfa
+                </button>
+                <button type="button" onclick="window.startQuiz()" class="py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-fuchsia-500/25 hover:brightness-105 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    Tekrar Çöz
+                </button>
+            </div>
+        </section>
+
+        <!-- BİTİRME ONAY MODALI -->
+        <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center mb-3">
+                    <i data-lucide="flag" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-black text-slate-800">Çalışmayı Bitir?</h3>
+                <p class="text-xs text-slate-500 font-medium mt-1">
+                    Şu ana kadar çözdüğün sorularla karne ekranına geçilecek.
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 mt-5">
+                    <button type="button" onclick="window.closeFinishConfirm()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">
+                        Devam Et
+                    </button>
+                    <button type="button" onclick="window.confirmFinishQuiz()" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 transition">
+                        Bitir & Karne
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ANA UYGULAMA MOTORU ==================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+        const STORAGE_BEST_NET = 'ceptedeneme_best_net_v2';
+        const STORAGE_NOTIF_CFG = 'ceptedeneme_notif_cfg_v2';
+
+        // ---------- 1. 1000 SORULUK TYT SORU HAVUZU ÜRETİCİSİ ----------
+        function rotateOptions(options, correctIdx, targetIdx) {
+            const correctText = options[correctIdx];
+            const others = options.filter((_, i) => i !== correctIdx);
+            const result = [];
+            let o = 0;
+            for (let i = 0; i < 5; i++) {
+                if (i === targetIdx) {
+                    result.push(correctText);
+                } else {
+                    result.push(others[o++]);
+                }
+            }
+            return { options: result, answer: targetIdx };
+        }
+
+        function makeUniqueNumericOptions(correctVal, deltas, suffix, targetIdx) {
+            const set = new Set([correctVal]);
+            const wrongs = [];
+            for (let d of deltas) {
+                const candidate = correctVal + d;
+                if (candidate >= 0 && !set.has(candidate)) {
+                    set.add(candidate);
+                    wrongs.push(candidate);
+                }
+                if (wrongs.length === 4) break;
+            }
+            let step = 1;
+            while (wrongs.length < 4) {
+                const cand = correctVal + step;
+                if (!set.has(cand)) {
+                    set.add(cand);
+                    wrongs.push(cand);
+                }
+                step++;
+            }
+            const opts = [];
+            let w = 0;
+            for (let i = 0; i < 5; i++) {
+                const val = (i === targetIdx) ? correctVal : wrongs[w++];
+                opts.push(suffix ? `${val} ${suffix}` : String(val));
+            }
+            return { options: opts, answer: targetIdx };
+        }
+
+        function buildQuestionBank() {
+            const bank = [];
+            let nextId = 1;
+
+            const pushQ = (subject, topic, text, stem, options, answer, explanation) => {
+                bank.push({
+                    id: nextId++,
+                    subject,
+                    topic,
+                    text,
+                    stem,
+                    options,
+                    answer,
+                    explanation
+                });
+            };
+
+            // ==================== TÜRKÇE (250 SORU) ====================
+            const trCore = [
+                {
+                    topic: 'Sözcükte Anlam',
+                    text: 'Sanatçı, yıllar sonra yayımladığı son romanında kendi çocukluk izlerini "ince bir tülün ardından" okura hissettirmeyi başarmış.',
+                    stem: 'Bu cümlede tırnak içindeki sözle anlatılmak istenen aşağıdakilerden hangisidir?',
+                    options: [
+                        'Yaşadıklarını doğrudan değil, sezdirerek ve örtük biçimde aktarmak',
+                        'Olayları tüm gerçekliği ve çıplaklığıyla gözler önüne sermek',
+                        'Anlatımda gereksiz ayrıntılara yer vererek konuyu dağıtmak',
+                        'Okurun metni anlamasını zorlaştıran ağır bir dil kullanmak',
+                        'Geçmişe duyduğu özlemi abartılı ifadelerle dile getirmek'
+                    ],
+                    answer: 0,
+                    explanation: '"İnce bir tülün ardından hissettirmek", bir durumu açıkça söylemeden, sezdirerek ve üstü kapalı biçimde anlatmak anlamındadır.'
+                },
+                {
+                    topic: 'Yazım Kuralları',
+                    text: 'Aşağıdaki cümlelerin hangisinde "ki" bağlacının veya ekinin yazımıyla ilgili bir yanlışlık yapılmıştır?',
+                    stem: 'Doğru seçeneği işaretleyiniz.',
+                    options: [
+                        'Duydum ki unutmuşsun gözlerimin rengini.',
+                        'Akşamki toplantıya tüm bölüm başkanları katıldı.',
+                        'Oysaki bu konuyu geçen hafta ayrıntılı konuşmuştuk.',
+                        'Senki her zaman sözünün arkasında duran birisin.',
+                        'Bahçedeki çiçekler baharın gelmesiyle yeniden açtı.'
+                    ],
+                    answer: 3,
+                    explanation: '"Sen ki" ifadesindeki "ki" bağlaçtır ve ayrı yazılmalıdır. "Oysaki" ise kalıplaşmış bağlaç olduğu için bitişik yazılır.'
+                },
+                {
+                    topic: 'Noktalama İşaretleri',
+                    text: 'Edebiyatımızda birçok şair ( ) aşkı, yalnızlığı ve doğayı işlemiştir ( ) ancak her biri bu temalara kendi sesini katmayı bilmiştir ( )',
+                    stem: 'Bu cümlede parantezle belirtilen yerlere sırasıyla hangi noktalama işaretleri getirilmelidir?',
+                    options: ['(;) (,) (.)', '(,) (;) (.)', '(:) (,) (...)', '(,) (:) (.)', '(;) (;) (.)'],
+                    answer: 0,
+                    explanation: 'İçinde virgüller bulunan sıralı cümleleri veya özneden sonra virgülle ayrılmış öğeleri karışıklıktan kurtarmak için noktalı virgül (;) kullanılır.'
+                },
+                {
+                    topic: 'Ses Bilgisi',
+                    text: 'Gönlümün en kuytu köşesinde sakladığım bu hatıra, yıllar geçse de tazeliğini hiç kaybetmedi.',
+                    stem: 'Bu cümlede aşağıdaki ses olaylarından hangisi vardır?',
+                    options: [
+                        'Ünlü düşmesi ve ünsüz yumuşaması',
+                        'Ünlü daralması ve ünsüz benzeşmesi',
+                        'Ünsüz türemesi ve ünlü değişimi',
+                        'Ulama ve ünsüz düşmesi',
+                        'Kaynaştırma ve ünlü türemesi'
+                    ],
+                    answer: 0,
+                    explanation: '"Gönül-üm -> gönlüm" (ünlü düşmesi), "sakladık-ım -> sakladığım" (ünsüz yumuşaması) vardır.'
+                },
+                {
+                    topic: 'Cümlenin Ögeleri',
+                    text: 'Sabahın ilk ışıklarıyla uyanan balıkçılar, ağlarını büyük bir titizlikle kıyıya çekti.',
+                    stem: 'Bu cümlenin öge dizilişi aşağıdakilerden hangisidir?',
+                    options: [
+                        'Özne - Belirtili Nesne - Zarf Tümleci - Yer Tamlayıcısı - Yüklem',
+                        'Zarf Tümleci - Özne - Nesne - Yüklem',
+                        'Özne - Yer Tamlayıcısı - Zarf Tümleci - Yüklem',
+                        'Belirtili Nesne - Özne - Zarf Tümleci - Yüklem',
+                        'Özne - Zarf Tümleci - Belirtisiz Nesne - Yüklem'
+                    ],
+                    answer: 0,
+                    explanation: 'Kim çekti? "Sabahın ilk ışıklarıyla uyanan balıkçılar" (Özne). Neyi? "ağlarını" (B. Nesne). Nasıl? "büyük bir titizlikle" (ZT). Nereye? "kıyıya" (YT). Yüklem: "çekti".'
+                },
+                {
+                    topic: 'Paragrafta Ana Düşünce',
+                    text: 'Bir eseri kalıcı kılan şey, yalnızca döneminin güncel sorunlarına ayna tutması değildir; asıl kalıcılık, çağlar ötesindeki insanın da kendi ruhundan bir iz bulabilmesidir.',
+                    stem: 'Bu parçada vurgulanan temel düşünce aşağıdakilerden hangisidir?',
+                    options: [
+                        'Kalıcı eserler evrensel insani duygulara seslenebilen yapıtlardır.',
+                        'Sanatçılar yalnızca kendi çağlarının toplumsal olaylarını yazmalıdır.',
+                        'Güncel konular işleyen eserler kısa sürede unutulmaya mahkûmdur.',
+                        'Okurun beklentisi değiştikçe sanatın kuralları da tamamen değişir.',
+                        'Klasik eserler sadece tarihî belge niteliği taşıdığı için okunur.'
+                    ],
+                    answer: 0,
+                    explanation: 'Parçada kalıcılığın temel koşulu olarak "çağlar ötesindeki insanın kendi ruhundan iz bulabilmesi" yani evrensellik vurgulanmaktadır.'
+                },
+                {
+                    topic: 'Sözcük Türleri',
+                    text: 'Yalnız yaşayan bu yaşlı adam, akşamları yalnızca eski plaklarını dinleyerek huzur buluyordu.',
+                    stem: 'Bu cümledeki "yalnız" ve "yalnızca" sözcüklerinin türleri sırasıyla aşağıdakilerden hangisidir?',
+                    options: ['Zarf - Edat', 'Sıfat - Bağlaç', 'İsim - Zarf', 'Edat - Sıfat', 'Zarf - Bağlaç'],
+                    answer: 0,
+                    explanation: '"Yalnız yaşayan" fiilimsiyi nitelediği için zarf; "yalnızca" ise "sadece" anlamında kullanıldığı için edattır.'
+                },
+                {
+                    topic: 'Anlatım Bozukluğu',
+                    text: 'Aşağıdaki cümlelerin hangisinde gereksiz sözcük kullanımından kaynaklanan bir anlatım bozukluğu vardır?',
+                    stem: 'Doğru seçeneği bulunuz.',
+                    options: [
+                        'Sınav sonuçları henüz daha açıklanmadı.',
+                        'Bu kitabı bir solukta okuyup bitirdim.',
+                        'Yarınki geziye tüm sınıf eksiksiz katılacak.',
+                        'Hava soğuduğu için kalın bir mont giydim.',
+                        'Konuşmacı salondaki dinleyicilere teşekkür etti.'
+                    ],
+                    answer: 0,
+                    explanation: '"Henüz" ve "daha" sözcükleri aynı anlamı taşır; ikisinin birlikte kullanılması gereksiz sözcük kullanımına yol açar.'
+                },
+                {
+                    topic: 'Fiilimsiler',
+                    text: 'Gülümseyerek içeri giren çocuk, masada duran kırmızı kalemi alıp defterine bir resim çizmeye başladı.',
+                    stem: 'Bu cümlede kaç tane fiilimsi (eylemsi) kullanılmıştır?',
+                    options: ['2', '3', '4', '5', '6'],
+                    answer: 3,
+                    explanation: 'Gülümseyerek (zarf-fiil), giren (sıfat-fiil), duran (sıfat-fiil), alıp (zarf-fiil), çizmeye (isim-fiil) olmak üzere toplam 5 fiilimsi vardır.'
+                },
+                {
+                    topic: 'Deyimler',
+                    text: 'Yeni görevine başladıktan kısa süre sonra bütün işleri yoluna koyup çevresindekilerin güvenini kazandı; kısa zamanda "göze girdi".',
+                    stem: 'Tırnak içindeki deyimin bu cümleye kattığı anlam aşağıdakilerden hangisidir?',
+                    options: [
+                        'Davranış ve yetenekleriyle beğeni, sevgi ve önem kazanmak',
+                        'Bütün kusurlarını gizleyerek kimseye fark ettirmemek',
+                        'Beklenmedik bir anda herkesin tepkisini üzerine çekmek',
+                        'İşi başkalarına devrederek sorumluluktan kaçmak',
+                        'Sadece görünüşüne önem vererek gösteriş yapmak'
+                    ],
+                    answer: 0,
+                    explanation: '"Göze girmek", yaptığı olumlu işlerle birinin beğenisini ve güvenini kazanmak demektir.'
+                }
+            ];
+
+            trCore.forEach((q, idx) => {
+                const rot = rotateOptions(q.options, q.answer, idx % 5);
+                pushQ('Türkçe', q.topic, q.text, q.stem, rot.options, rot.answer, q.explanation);
+            });
+
+            // Yazım Kuralları & Deyimler & Ses Bilgisi & Paragraf şablonlarıyla 250'ye tamamla
+            const yazimDogru = [
+                'her şey', 'hiçbir', 'pek çok', 'birçok', 'biraz', 'herhangi bir', 'art arda', 'yan yana',
+                'el ele', 'baş başa', 'gitgide', 'birdenbire', 'bugün', 'akşamüstü', 'olağanüstü', 'bilinçaltı',
+                'uluslararası', 'ana dili', 'yurt içi', 'hafta sonu', 'iş birliği', 'söz konusu', 'fark etmek',
+                'terk etmek', 'arz etmek', 'sağ ol', 'hoş geldin', 'pek az', 'göz ardı', 'ön yargı'
+            ];
+            const yazimYanlis = [
+                'herşey', 'hiç bir', 'pekçok', 'bir çok', 'bir az', 'her hangi bir', 'artarda', 'yanyana',
+                'elele', 'başbaşa', 'git gide', 'birden bire', 'bu gün', 'akşam üstü', 'olağan üstü', 'bilinç altı',
+                'uluslar arası', 'anadili', 'yurtiçi', 'haftasonu', 'işbirliği', 'sözkonusu', 'farketmek',
+                'terketmek', 'arzetmek', 'sağol', 'hoşgeldin', 'pekaz', 'gözardı', 'önyargı'
+            ];
+
+            const deyimHavuzu = [
+                ['kulak kesilmek', 'Büyük bir dikkatle dinlemek'],
+                ['ağzı kulaklarına varmak', 'Çok sevinmek, yüzünden mutluluğu belli olmak'],
+                ['burnunun dikine gitmek', 'Kimsenin öğüdünü dinlemeden kendi bildiğini yapmak'],
+                ['etekleri zil çalmak', 'Çok heyecanlanıp sevinmek'],
+                ['gözden düşmek', 'Daha önce gördüğü değer ve ilgiyi yitirmek'],
+                ['iğneyle kuyu kazmak', 'Yetersiz araçlarla çok zor ve uzun süren bir işi yapmaya çalışmak'],
+                ['kılı kırk yarmak', 'Bir işte aşırı derecede titiz ve ayrıntıcı davranmak'],
+                ['nabzını yoklamak', 'Birinin eğilimini, düşüncesini anlamaya çalışmak'],
+                ['pabucu dama atılmak', 'Daha iyisi çıkınca eski değerini kaybetmek'],
+                ['renk vermemek', 'Duygusunu veya bildiği bir şeyi dışarıya belli etmemek'],
+                ['suya sabuna dokunmamak', 'Sakıncalı ve tartışmalı konulara hiç karışmamak'],
+                ['taşı gediğine koymak', 'Sözü tam zamanında ve en uygun biçimde söylemek'],
+                ['üzerine toz kondurmamak', 'Bir kimsenin ya da şeyin en küçük kusurunu bile kabul etmemek'],
+                ['yağmurdan kaçarken doluya tutulmak', 'Küçük bir sıkıntıdan kurtulayım derken daha büyüğüne uğramak'],
+                ['zaman kazanmak', 'Bir işi erteleyerek kendine hazırlanma fırsatı yaratmak'],
+                ['ağız aramak', 'Birinin ne düşündüğünü dolaylı sorularla öğrenmeye çalışmak'],
+                ['baltayı taşa vurmak', 'Farkında olmadan birini kıracak uygunsuz bir söz söylemek'],
+                ['çizmeyi aşmak', 'Yetkisini ve haddini aşan işlere karışmak'],
+                ['dili tutulmak', 'Korku veya şaşkınlıktan konuşamaz duruma gelmek'],
+                ['el etek çekmek', 'Daha önce uğraştığı bir işi tamamen bırakmak'],
+                ['foyası meydana çıkmak', 'Gizlediği kusuru veya yalanı ortaya çıkmak'],
+                ['göz boyamak', 'Gösterişle birini aldatmaya çalışmak'],
+                ['havanda su dövmek', 'Boşuna, sonuç vermeyecek bir çaba harcamak'],
+                ['iki ayağını bir pabuca sokmak', 'Birini bir işi çabuk yapması için aşırı sıkıştırmak'],
+                ['kafası dank etmek', 'Gerçeği birdenbire ve geç de olsa kavramak'],
+                ['lafı ağzında gevelemek', 'Söyleyeceğini açıkça belirtmeyip çekinmek'],
+                ['masal okumak', 'İnandırıcı olmayan bahaneler ileri sürmek'],
+                ['ok yaydan çıkmak', 'Artık geri dönülmesi mümkün olmayan bir aşamaya gelmek'],
+                ['parmak ısırmak', 'Bir şeyin güzelliğine veya ustalığına çok şaşırmak'],
+                ['saman altından su yürütmek', 'Gizlice ve sinsice iş çevirmek']
+            ];
+
+            const sesOrnekleri = [
+                ['kitabı', 'Ünsüz yumuşaması (p -> b)', 'Sert ünsüzle biten "kitap" sözcüğü ünlüyle başlayan ek alınca yumuşar.'],
+                ['şehri', 'Ünlü düşmesi (i düştü)', 'İki heceli "şehir" sözcüğü ünlüyle başlayan ek alınca orta hece ünlüsü düşer.'],
+                ['hissetti', 'Ünsüz türemesi (s türedi)', '"His + etmek" birleşiminde ünsüz türemesi görülür.'],
+                ['bekliyor', 'Ünlü daralması (e -> i)', '"Bekle-yor" birleşiminde geniş ünlü "e", "i"ye daralır.'],
+                ['yavaşça', 'Ünsüz benzeşmesi (c -> ç)', 'Sert ünsüz "ş"den sonra gelen "c" sertleşerek "ç" olur.'],
+                ['küçücük', 'Ünsüz düşmesi (k düştü)', '"Küçük + cük" birleşiminde sondaki "k" ünsüzü düşer.'],
+                ['gülücük', 'Ünlü türemesi / düşmesi değil; ünsüz düşmesi benzeri değil, "gül-üş-cük" -> ş düşmesi', 'Sözcükteki "ş" sesi türetme sırasında düşmüştür.'],
+                ['affetmek', 'Ünsüz türemesi (f türedi)', '"Af + etmek" birleşiminde "f" ünsüzü ikizleşir.'],
+                ['kalbi', 'Ünsüz yumuşaması (p -> b)', '"Kalp + i" birleşiminde "p" ünsüzü "b"ye yumuşar.'],
+                ['burnu', 'Ünlü düşmesi (u düştü)', '"Burun + u" birleşiminde ikinci hecedeki dar ünlü düşer.'],
+                ['anlatıyor', 'Ünsüz benzeşmesi yok, ünlü daralması yok; yardımcı ünlü', 'Kökü "anlat-" olduğu için "-ıyor" eki daralma yapmaz.'],
+                ['ağacı', 'Ünsüz yumuşaması (ç -> c)', '"Ağaç + ı" birleşiminde "ç" ünsüzü "c"ye dönüşür.'],
+                ['suskun', 'Ünsüz benzeşmesi (g -> k)', '"Sus + gun" birleşiminde "g" sertleşerek "k" olur.'],
+                ['daracık', 'Ünlü türemesi (a türedi)', '"Dar + cık" birleşiminde arada "a" ünlüsü türer.'],
+                ['söylemiyor', 'Ünlü daralması (e -> i)', 'Olumsuzluk eki "-me", "-yor" ekinden önce daralarak "-mi" olur.']
+            ];
+
+            const trTopics = ['Yazım Kuralları', 'Deyimler ve Atasözleri', 'Ses Bilgisi', 'Paragrafta Anlam', 'Sözcükte Anlam'];
+
+            for (let i = trCore.length; i < 250; i++) {
+                const mod = i % 5;
+                const target = i % 5;
+                if (mod === 0) {
+                    const idx = (i * 7) % yazimDogru.length;
+                    const wrongs = [];
+                    for (let k = 1; k <= 4; k++) {
+                        wrongs.push(yazimDogru[(idx + k * 3) % yazimDogru.length]);
+                    }
+                    const baseOpts = [yazimYanlis[idx], ...wrongs];
+                    const rot = rotateOptions(baseOpts, 0, target);
+                    pushQ(
+                        'Türkçe',
+                        'Yazım Kuralları',
+                        'TDK Yazım Kılavuzu kurallarına göre aşağıda verilen sözcük veya söz öbeklerinden birinin yazımı yanlıştır.',
+                        'Buna göre aşağıdaki ifadelerden hangisinin yazımı yanlıştır?',
+                        rot.options.map(s => `"${s}"`),
+                        rot.answer,
+                        `Doğru yazım "${yazimDogru[idx]}" şeklinde olmalıdır; "${yazimYanlis[idx]}" yazımı hatalıdır.`
+                    );
+                } else if (mod === 1) {
+                    const idx = (i * 5) % deyimHavuzu.length;
+                    const [deyim, anlam] = deyimHavuzu[idx];
+                    const otherAnlamlar = [];
+                    for (let k = 1; k <= 4; k++) {
+                        otherAnlamlar.push(deyimHavuzu[(idx + k * 4) % deyimHavuzu.length][1]);
+                    }
+                    const rot = rotateOptions([anlam, ...otherAnlamlar], 0, target);
+                    pushQ(
+                        'Türkçe',
+                        'Deyimler',
+                        `Günlük konuşma dilimizde sıkça kullanılan "${deyim}" deyimi, anlatıma canlılık ve derinlik katar.`,
+                        `"${deyim}" deyiminin anlamı aşağıdakilerden hangisidir?`,
+                        rot.options,
+                        rot.answer,
+                        `"${deyim}" deyimi, "${anlam.toLowerCase()}" anlamına gelir.`
+                    );
+                } else if (mod === 2) {
+                    const idx = (i * 3) % sesOrnekleri.length;
+                    const [soz, olay, acik] = sesOrnekleri[idx];
+                    const tumOlaylar = [
+                        'Ünsüz yumuşaması (p -> b)',
+                        'Ünlü düşmesi (i düştü)',
+                        'Ünsüz türemesi (s türedi)',
+                        'Ünlü daralması (e -> i)',
+                        'Ünsüz benzeşmesi (c -> ç)',
+                        'Ünsüz düşmesi (k düştü)',
+                        'Ünlü türemesi (a türedi)'
+                    ].filter(x => x !== olay);
+                    const rot = rotateOptions([olay, tumOlaylar[0], tumOlaylar[1], tumOlaylar[2], tumOlaylar[3]], 0, target);
+                    pushQ(
+                        'Türkçe',
+                        'Ses Bilgisi',
+                        `Aşağıdaki cümlede geçen "${soz}" sözcüğünde belirgin bir ses olayı gerçekleşmiştir.`,
+                        `"${soz}" sözcüğündeki ses olayı aşağıdakilerden hangisidir?`,
+                        rot.options,
+                        rot.answer,
+                        acik
+                    );
+                } else if (mod === 3) {
+                    const themes = [
+                        ['okuma alışkanlığı', 'Düzenli kitap okumak, bireyin düşünme derinliğini ve empati gücünü artırır.', 'Okumanın zihinsel ve duygusal gelişime katkısı'],
+                        ['zaman yönetimi', 'Planlı çalışan bir öğrenci, az zamanda çok daha verimli sonuçlar elde eder.', 'Planlı çalışmanın verimliliği artırdığı'],
+                        ['sanatın özgünlüğü', 'Taklit eserler kısa sürede unutulur; özgün üslup ise sanatçıyı geleceğe taşır.', 'Kalıcılığın özgünlükle sağlanabileceği'],
+                        ['dilin korunması', 'Yabancı sözcüklerin kontrolsüz kullanımı, bir ulusun kültür hafızasını zayıflatır.', 'Ana dilini korumanın kültürel kimlik için önemi'],
+                        ['eleştirel düşünme', 'Bilgiyi sorgulamadan kabul etmek yerine farklı kaynaklardan doğrulamak gerekir.', 'Bilgiye sorgulayıcı bir yaklaşımla bakmanın gerekliliği'],
+                        ['doğa sevgisi', 'Çevreyi korumak yalnızca bugünün değil, gelecek kuşakların yaşam hakkını savunmaktır.', 'Çevre bilincinin gelecek nesiller açısından değeri']
+                    ];
+                    const t = themes[(i * 7) % themes.length];
+                    const wrongs = themes.filter(x => x[0] !== t[0]).slice(0, 4).map(x => x[2]);
+                    const rot = rotateOptions([t[2], ...wrongs], 0, target);
+                    pushQ(
+                        'Türkçe',
+                        'Paragrafta Ana Fikir',
+                        `${t[1]} Bu nedenle uzmanlar, erken yaşlardan itibaren ${t[0]} konusunda bilinç oluşturulması gerektiğini savunmaktadır.`,
+                        'Bu parçada asıl vurgulanmak istenen aşağıdakilerden hangisidir?',
+                        rot.options,
+                        rot.answer,
+                        `Metnin ana ekseni "${t[2].toLowerCase()}" düşüncesi üzerine kuruludur.`
+                    );
+                } else {
+                    const cumleTurleri = [
+                        ['Hava kararmaya başlayınca tüm çocuklar evlerine döndü.', 'Birleşik (Girişik) Cümle', 'İçinde "-ınca" zarf-fiili bulunduğu için girişik birleşik cümledir.'],
+                        ['Kütüphaneye gitti, aradığı kitabı buldu ve hemen okumaya başladı.', 'Sıralı - Bağlı Cümle', 'Birden fazla yüklem virgül ve "ve" bağlacıyla bağlanmıştır.'],
+                        ['Uzun süren yürüyüşün ardından hepimiz oldukça yorgunduk.', 'Basit İsim Cümlesi', 'Tek yüklemi ("yorgunduk") isim soylu olup içinde fiilimsi yoktur.'],
+                        ['Başarılı olmak istiyorsan her gün düzenli tekrar yapmalısın.', 'Şartlı Birleşik Cümle', '"-sa/-se" şart ekiyle yan cümlecik kurulmuştur.'],
+                        ['Dün akşam izlediğimiz film hepimizi çok etkiledi.', 'Kurallı Olumlu Fiil Cümlesi', 'Yüklem sonda ("etkiledi"), anlamca olumlu ve fiil cümlesidir.']
+                    ];
+                    const item = cumleTurleri[(i * 3) % cumleTurleri.length];
+                    const wrongs = cumleTurleri.filter(x => x[1] !== item[1]).map(x => x[1]);
+                    const rot = rotateOptions([item[1], ...wrongs], 0, target);
+                    pushQ(
+                        'Türkçe',
+                        'Cümle Türleri',
+                        `"${item[0]}"`,
+                        'Yukarıdaki cümlenin yapısı ve türü bakımından en doğru tanımı aşağıdakilerden hangisidir?',
+                        rot.options,
+                        rot.answer,
+                        item[2]
+                    );
+                }
+            }
+
+            // ==================== MATEMATİK (250 SORU) ====================
+            for (let i = 0; i < 250; i++) {
+                const type = i % 10;
+                const target = i % 5;
+
+                if (type === 0) {
+                    // Doğrusal Denklem
+                    const a = (i % 6) + 2;
+                    const x = ((i * 3) % 15) + 3;
+                    const b = ((i * 5) % 11) + 2;
+                    const c = a * x + b;
+                    const res = makeUniqueNumericOptions(x, [-2, -1, 1, 2, 3], '', target);
+                    pushQ(
+                        'Matematik',
+                        'Birinci Dereceden Denklemler',
+                        `Gerçek sayılar kümesinde ${a}x + ${b} = ${c} denklemi veriliyor.`,
+                        'Buna göre x değeri kaçtır?',
+                        res.options,
+                        res.answer,
+                        `${a}x = ${c} - ${b} = ${c - b} olduğundan x = ${c - b} / ${a} = ${x} bulunur.`
+                    );
+                } else if (type === 1) {
+                    // Yüzde Problemi
+                    const base = ((i % 12) + 2) * 50;
+                    const pctList = [10, 20, 25, 30, 40];
+                    const pct = pctList[i % pctList.length];
+                    const finalPrice = base - (base * pct) / 100;
+                    const res = makeUniqueNumericOptions(finalPrice, [-40, -20, 20, 40, 50], 'TL', target);
+                    pushQ(
+                        'Matematik',
+                        'Yüzde Problemleri',
+                        `Etiket fiyatı ${base} TL olan bir ürüne sezon sonu nedeniyle %${pct} indirim uygulanmaktadır.`,
+                        'Buna göre bu ürünün indirimli satış fiyatı kaç TL olur?',
+                        res.options,
+                        res.answer,
+                        `İndirim tutarı ${base} × ${pct}/100 = ${(base * pct) / 100} TL'dir. İndirimli fiyat ${base} - ${(base * pct) / 100} = ${finalPrice} TL olur.`
+                    );
+                } else if (type === 2) {
+                    // Hareket Problemi
+                    const v1 = ((i % 6) + 4) * 10;
+                    const v2 = ((i % 5) + 3) * 10;
+                    const t = (i % 5) + 2;
+                    const dist = (v1 + v2) * t;
+                    const res = makeUniqueNumericOptions(dist, [-60, -30, 30, 60, 90], 'km', target);
+                    pushQ(
+                        'Matematik',
+                        'Hareket Problemleri',
+                        `Aralarında belirli bir mesafe bulunan A ve B kentlerinden sırasıyla saatte ${v1} km ve ${v2} km hızlarla iki araç aynı anda birbirlerine doğru hareket ediyor ve ${t} saat sonra karşılaşıyorlar.`,
+                        'Buna göre A ile B kentleri arasındaki uzaklık kaç km dir?',
+                        res.options,
+                        res.answer,
+                        `Zıt yönlü harekette hızlar toplanır: (${v1} + ${v2}) × ${t} = ${v1 + v2} × ${t} = ${dist} km.`
+                    );
+                } else if (type === 3) {
+                    // Yaş Problemi
+                    const child = (i % 10) + 6;
+                    const diff = ((i % 7) + 22);
+                    const k = (i % 6) + 3;
+                    const total = (child + k) + (child + diff + k);
+                    const res = makeUniqueNumericOptions(total, [-6, -2, 2, 4, 6], '', target);
+                    pushQ(
+                        'Matematik',
+                        'Yaş Problemleri',
+                        `Bir baba çocuğundan ${diff} yaş büyüktür. Çocuğun bugünkü yaşı ${child} olduğuna göre,`,
+                        `${k} yıl sonra baba ile çocuğun yaşları toplamı kaç olur?`,
+                        res.options,
+                        res.answer,
+                        `Bugün çocuk ${child}, baba ${child + diff} yaşındadır. ${k} yıl sonra yaşları ${child + k} ve ${child + diff + k} olur; toplamları ${total} bulunur.`
+                    );
+                } else if (type === 4) {
+                    // Fonksiyonlar
+                    const a = (i % 5) + 2;
+                    const b = ((i * 2) % 9) + 1;
+                    const x = (i % 7) + 2;
+                    const ans = a * x - b;
+                    const res = makeUniqueNumericOptions(ans, [-3, -1, 1, 3, 5], '', target);
+                    pushQ(
+                        'Matematik',
+                        'Fonksiyonlar',
+                        `Gerçek sayılar kümesinde tanımlı f(x) = ${a}x - ${b} fonksiyonu veriliyor.`,
+                        `Buna göre f(${x}) değeri kaçtır?`,
+                        res.options,
+                        res.answer,
+                        `x yerine ${x} yazıldığında f(${x}) = ${a}·${x} - ${b} = ${a * x} - ${b} = ${ans} olur.`
+                    );
+                } else if (type === 5) {
+                    // Oran - Orantı
+                    const k = (i % 7) + 3;
+                    const r1 = 2;
+                    const r2 = 3;
+                    const r3 = 5;
+                    const total = (r1 + r2 + r3) * k;
+                    const biggest = r3 * k;
+                    const res = makeUniqueNumericOptions(biggest, [-10, -5, 5, 10, 15], 'TL', target);
+                    pushQ(
+                        'Matematik',
+                        'Oran - Orantı',
+                        `${total} TL para üç kardeşe 2, 3 ve 5 sayıları ile doğru orantılı olarak paylaştırılıyor.`,
+                        'Buna göre en fazla parayı alan kardeş kaç TL almıştır?',
+                        res.options,
+                        res.answer,
+                        `2k + 3k + 5k = 10k = ${total} => k = ${k}. En büyük pay 5k = ${biggest} TL olur.`
+                    );
+                } else if (type === 6) {
+                    // Üslü Sayılar
+                    const n = (i % 5) + 2;
+                    const m = (i % 4) + 1;
+                    const ans = Math.pow(2, n) + Math.pow(3, m);
+                    const res = makeUniqueNumericOptions(ans, [-4, -2, 2, 4, 6], '', target);
+                    pushQ(
+                        'Matematik',
+                        'Üslü İfadeler',
+                        `2^${n} + 3^${m} işleminin sonucu sorulmaktadır.`,
+                        'Bu işlemin sonucu kaçtır?',
+                        res.options,
+                        res.answer,
+                        `2^${n} = ${Math.pow(2, n)} ve 3^${m} = ${Math.pow(3, m)} olduğundan toplamları ${ans} bulunur.`
+                    );
+                } else if (type === 7) {
+                    // Üçgende Açı / Geometri
+                    const a1 = 40 + ((i * 5) % 45);
+                    const a2 = 35 + ((i * 7) % 40);
+                    const a3 = 180 - a1 - a2;
+                    const res = makeUniqueNumericOptions(a3, [-10, -5, 5, 10, 15], '°', target);
+                    pushQ(
+                        'Matematik',
+                        'Üçgende Açılar',
+                        `Bir ABC üçgeninde m(A) = ${a1}° ve m(B) = ${a2}° olarak ölçülüyor.`,
+                        'Buna göre m(C) açısının ölçüsü kaç derecedir?',
+                        res.options,
+                        res.answer,
+                        `Üçgenin iç açıları toplamı 180° olduğundan m(C) = 180° - (${a1}° + ${a2}°) = ${a3}° bulunur.`
+                    );
+                } else if (type === 8) {
+                    // Dikdörtgen Alan / Çevre
+                    const w = (i % 9) + 4;
+                    const h = ((i * 3) % 8) + 6;
+                    const area = w * h;
+                    const perim = 2 * (w + h);
+                    const res = makeUniqueNumericOptions(area, [-12, -6, 6, 12, 18], 'cm²', target);
+                    pushQ(
+                        'Matematik',
+                        'Geometri - Alan',
+                        `Kısa kenarı ${w} cm ve çevresi ${perim} cm olan bir dikdörtgenin alanı hesaplanmak isteniyor.`,
+                        'Buna göre bu dikdörtgenin alanı kaç cm² dir?',
+                        res.options,
+                        res.answer,
+                        `Çevre 2·(${w} + b) = ${perim} => b = ${h} cm. Alan = ${w} × ${h} = ${area} cm² olur.`
+                    );
+                } else {
+                    // Sayı Dizisi / Toplam
+                    const n = (i % 10) + 8;
+                    const sum = (n * (n + 1)) / 2;
+                    const res = makeUniqueNumericOptions(sum, [-6, -3, 3, 6, 9], '', target);
+                    pushQ(
+                        'Matematik',
+                        'Ardışık Sayılar',
+                        `1 + 2 + 3 + ... + ${n} ardışık doğal sayılar toplamı veriliyor.`,
+                        'Bu toplamın sonucu kaçtır?',
+                        res.options,
+                        res.answer,
+                        `Gauss formülüne göre n·(n+1)/2 = ${n}·${n + 1}/2 = ${sum} bulunur.`
+                    );
+                }
+            }
+
+            // ==================== FEN BİLİMLERİ (250 SORU) ====================
+            const fenKavramlar = [
+                ['Fizik - Hareket', 'Sabit hızla doğrusal bir yolda ilerleyen bir araç için net kuvvet her zaman sıfırdır.', 'Buna göre sabit hızlı hareket yapan bir cisimle ilgili aşağıdakilerden hangisi kesinlikle doğrudur?', 'İvmesi sıfırdır.', ['Hızı sürekli artar.', 'Üzerine etki eden net kuvvet sıfırdan farklıdır.', 'Yörüngesi daireseldir.', 'Kütlesi zamanla azalır.'], 'Net kuvvet sıfır olduğundan F = m·a bağıntısına göre ivme a = 0 olur.'],
+                ['Fizik - Optik', 'Işığın az yoğun ortamdan çok yoğun ortama geçerken normale yaklaşarak yön değiştirmesi olayına kırılma denir.', 'Buna göre havadan suya eğik açıyla giren bir ışık ışını için hangisi doğrudur?', 'Hızı azalır ve normale yaklaşır.', ['Hızı artar ve normalden uzaklaşır.', 'Frekansı artar.', 'Doğrultusunu hiç değiştirmez.', 'Tam yansıma yapar.'], 'Su havadan daha yoğun olduğundan ışığın ortalama hızı azalır ve ışın normale yaklaşır.'],
+                ['Kimya - Atom Yapısı', 'Nötr bir atomun çekirdeğinde bulunan proton sayısı, o elementin kimliğini belirler.', 'Nötr bir atom elektron vererek katyon haline geçtiğinde aşağıdakilerden hangisi değişmez?', 'Proton sayısı (Atom numarası)', ['Elektron sayısı', 'Atom çapı', 'İyon yükü', 'Elektron başına düşen çekim kuvveti'], 'Kimyasal olaylarda çekirdek yapısı (proton ve nötron sayısı) değişmez.'],
+                ['Kimya - Asit ve Bazlar', 'Oda koşullarında (25 °C) pH değeri 7 den küçük olan sulu çözeltiler asidik, 7 den büyük olanlar bazik özellik gösterir.', 'Buna göre pH = 2 olan bir çözelti için aşağıdakilerden hangisi doğrudur?', 'Mavi turnusol kağıdını kırmızıya çevirir.', ['Tadı acıdır ve ele kayganlık hissi verir.', 'OH⁻ iyon derişimi H⁺ derişiminden büyüktür.', 'Kırmızı turnusol kağıdını maviye çevirir.', 'Nötr özellik gösterir.'], 'pH = 2 güçlü asidik bir çözeltidir; asitler mavi turnusolu kırmızıya çevirir.'],
+                ['Biyoloji - Hücre', 'Ökaryot hücrelerde enerji (ATP) üretiminin büyük bölümü çift zarlı bir organelde oksijenli solunumla gerçekleştirilir.', 'Yukarıda özelliği verilen organel aşağıdakilerden hangisidir?', 'Mitokondri', ['Ribozom', 'Lizozom', 'Golgi aygıtı', 'Sentrozom'], 'Mitokondri çift zarlıdır, kendi DNA sı vardır ve oksijenli solunumla ATP üretir.'],
+                ['Biyoloji - Hücre Bölünmesi', 'Mayoz bölünme eşeyli üreyen canlılarda üreme hücrelerinin (gametlerin) oluşmasını sağlar.', 'Aşağıdakilerden hangisi yalnızca mayoz bölünmede görülür?', 'Krossing over (parça değişimi) ile genetik çeşitlilik sağlanması', ['DNA nın kendini eşlemesi', 'İğ ipliklerinin oluşması', 'Sitoplazma bölünmesinin gerçekleşmesi', 'Kromozomların hücre ortasında dizilmesi'], 'Krossing over ve homolog kromozom ayrılması mayoz bölünmeye özgüdür.'],
+                ['Biyoloji - Canlıların Sınıflandırılması', 'İkili adlandırmada (binomial nomenklatur) ilk kelime cins adını, ikinci kelime ise tanımlayıcı adı ifade eder.', 'Buna göre Pinus nigra ve Pinus sylvestris canlıları için hangisi kesinlikle doğrudur?', 'Aynı cins içinde yer alırlar.', ['Aynı türe aittirler.', 'Verimli döller verebilirler.', 'Kromozom sayıları kesinlikle farklıdır.', 'Farklı âlemlerde bulunurlar.'], 'İlk kelimeleri (Pinus) aynı olduğu için aynı cinse, dolayısıyla aynı aile, takım, sınıf, şube ve âleme aittirler.'],
+                ['Kimya - Karışımlar', 'Birbiri içerisinde çözünmeyen ve yoğunlukları farklı iki sıvıdan oluşan heterojen karışımlar uygun bir cam düzenekle ayrılabilir.', 'Zeytinyağı - su karışımını ayırmak için en uygun yöntem aşağıdakilerden hangisidir?', 'Ayırma hunisi kullanmak', ['Ayrımsal damıtma', 'Süzme', 'Mıknatıslama', 'Kristallendirme'], 'Yoğunluk farkı bulunan ve birbirine karışmayan sıvı-sıvı heterojen karışımlar ayırma hunisi ile ayrılır.'],
+                ['Fizik - Isı ve Sıcaklık', 'Saf bir madde hal değiştirirken dışarıdan ısı almaya devam etmesine rağmen sıcaklığı sabit kalır.', 'Erime sıcaklığındaki saf bir buz kütlesine ısı verilirken aşağıdakilerden hangisi artar?', 'Maddenin potansiyel enerjisi', ['Maddenin sıcaklığı', 'Ortalama kinetik enerjisi', 'Özkütlesi azalır ama hacmi artar', 'Erime noktası'], 'Hal değişimi sırasında verilen ısı bağları zayıflatmak için harcanır; sıcaklık ve kinetik enerji sabit kalırken potansiyel enerji artar.'],
+                ['Biyoloji - Ekoloji', 'Besin piramidinde üreticilerden son tüketicilere doğru gidildikçe bazı ekolojik büyüklükler düzenli olarak değişir.', 'Besin piramidinde tabandan tavana doğru çıkıldıkça aşağıdakilerden hangisi artar?', 'Biyolojik birikim (zehirli madde oranı)', ['Aktarılan enerji miktarı', 'Toplam biyokütle', 'Birey sayısı', 'Üretici canlı çeşidi'], 'Besin piramidinde yukarı çıkıldıkça aktarılan enerji ve biyokütle azalır, dokulardaki biyolojik birikim artar.']
+            ];
+
+            for (let i = 0; i < 250; i++) {
+                const mod = i % 6;
+                const target = i % 5;
+
+                if (mod === 0) {
+                    // Kuvvet - İvme (F = m * a)
+                    const m = (i % 8) + 2;
+                    const a = (i % 6) + 2;
+                    const F = m * a;
+                    const res = makeUniqueNumericOptions(F, [-6, -2, 2, 4, 8], 'N', target);
+                    pushQ(
+                        'Fen Bilimleri',
+                        'Fizik - Newton Yasaları',
+                        `Sürtünmesiz yatay düzlemde durmakta olan ${m} kg kütleli bir cisme yatay bir F kuvveti uygulandığında cisim ${a} m/s² ivme ile hızlanıyor.`,
+                        'Buna göre cisme etki eden net kuvvet kaç Newton (N) dur?',
+                        res.options,
+                        res.answer,
+                        `Newton'un ikinci yasasına göre F = m · a = ${m} · ${a} = ${F} N bulunur.`
+                    );
+                } else if (mod === 1) {
+                    // Elektrik - Ohm Yasası (V = I * R)
+                    const I = (i % 6) + 2;
+                    const R = ((i % 7) + 3) * 2;
+                    const V = I * R;
+                    const res = makeUniqueNumericOptions(V, [-8, -4, 4, 8, 12], 'Volt', target);
+                    pushQ(
+                        'Fen Bilimleri',
+                        'Fizik - Elektrik Devreleri',
+                        `Direnci ${R} Ω olan bir iletkenden ${I} Amper şiddetinde elektrik akımı geçmektedir.`,
+                        'Buna göre bu iletkenin uçları arasındaki potansiyel fark (gerilim) kaç Volt tur?',
+                        res.options,
+                        res.answer,
+                        `Ohm Yasasına göre V = I · R = ${I} · ${R} = ${V} Volt bulunur.`
+                    );
+                } else if (mod === 2) {
+                    // Katı Basıncı (P = G / S)
+                    const S = (i % 5) + 2;
+                    const P = ((i % 8) + 3) * 10;
+                    const G = P * S;
+                    const res = makeUniqueNumericOptions(P, [-20, -10, 10, 20, 30], 'Pa', target);
+                    pushQ(
+                        'Fen Bilimleri',
+                        'Fizik - Basınç',
+                        `Ağırlığı ${G} N olan düzgün bir katı cismin yatay zemine temas eden yüzey alanı ${S} m² dir.`,
+                        'Buna göre cismin yatay zemine uyguladığı basınç kaç Pascal (Pa) dır?',
+                        res.options,
+                        res.answer,
+                        `Katı basıncı P = G / S = ${G} / ${S} = ${P} Pa olarak hesaplanır.`
+                    );
+                } else if (mod === 3) {
+                    // Kimya - Kütle Numarası (A = p + n)
+                    const p = (i % 15) + 6;
+                    const n = p + (i % 3);
+                    const A = p + n;
+                    const res = makeUniqueNumericOptions(A, [-3, -1, 1, 2, 4], '', target);
+                    pushQ(
+                        'Fen Bilimleri',
+                        'Kimya - Atom Yapısı',
+                        `Nötr bir X atomunun çekirdeğinde ${p} proton ve ${n} nötron bulunmaktadır.`,
+                        'Buna göre X atomunun kütle numarası (nükleon sayısı) kaçtır?',
+                        res.options,
+                        res.answer,
+                        `Kütle numarası proton ve nötron sayılarının toplamıdır: ${p} + ${n} = ${A}.`
+                    );
+                } else if (mod === 4) {
+                    // Kimya - Kütlece Yüzde Derişim
+                    const tuz = ((i % 5) + 1) * 10;
+                    const pctList = [10, 20, 25, 40, 50];
+                    const pct = pctList[i % pctList.length];
+                    const total = (tuz * 100) / pct;
+                    const su = total - tuz;
+                    const res = makeUniqueNumericOptions(pct, [-10, -5, 5, 10, 15], '%', target);
+                    pushQ(
+                        'Fen Bilimleri',
+                        'Kimya - Karışımlar',
+                        `${su} gram saf su içerisine ${tuz} gram yemek tuzu eklenip tamamen çözülerek homojen bir çözelti hazırlanıyor.`,
+                        'Oluşan çözeltinin kütlece yüzde derişimi kaçtır?',
+                        res.options.map(o => '%' + o.replace(' %', '')),
+                        res.answer,
+                        `Toplam çözelti = ${su} + ${tuz} = ${total} g. Yüzde derişim = (${tuz} / ${total}) × 100 = %${pct}.`
+                    );
+                } else {
+                    const item = fenKavramlar[(i * 3) % fenKavramlar.length];
+                    const rot = rotateOptions([item[3], ...item[4]], 0, target);
+                    pushQ('Fen Bilimleri', item[0], item[1], item[2], rot.options, rot.answer, item[5]);
+                }
+            }
+
+            // ==================== SOSYAL BİLİMLER (250 SORU) ====================
+            const sosKavramlar = [
+                ['Tarih - İlk Türk Devletleri', 'Orta Asya da kurulan İlk Türk devletlerinde hükümdara devleti yönetme yetkisinin Gök Tanrı tarafından verildiğine inanılırdı.', 'Türk devlet geleneğindeki bu anlayış aşağıdakilerden hangisi ile adlandırılır?', 'Kut inancı', ['Kurultay', 'Töre', 'Balbal', 'İkili teşkilat'], 'Yönetme yetkisinin Tanrı tarafından verildiğine inanılması "Kut anlayışı"dır.'],
+                ['Tarih - İnkılap Tarihi', 'TBMM nin 23 Nisan 1920 de açılmasıyla birlikte "Egemenlik kayıtsız şartsız milletindir." ilkesi benimsenmiştir.', 'Bu gelişme doğrudan aşağıdaki Atatürk ilkelerinden hangisiyle ilişkilidir?', 'Cumhuriyetçilik', ['Devletçilik', 'Laiklik', 'İnkılapçılık', 'Halkçılık'], 'Ulusal egemenlik ve halkın yönetime katılması doğrudan Cumhuriyetçilik ilkesinin temelidir.'],
+                ['Tarih - Osmanlı Tarihi', 'Osmanlı Devleti nde gelirleri hizmet karşılığı asker ve devlet görevlilerine bırakılan, karşılığında cebelü adı verilen asker yetiştirilen toprak sistemi uygulanmıştır.', 'Yukarıda sözü edilen sistem aşağıdakilerden hangisidir?', 'Tımar (Dirlik) Sistemi', ['İltizam Sistemi', 'Devşirme Sistemi', 'Millet Sistemi', 'Lonca Teşkilatı'], 'Tımar sistemiyle hem üretimde süreklilik hem de hazineden para çıkmadan hazır ordu sağlanmıştır.'],
+                ['Tarih - Kurtuluş Savaşı', 'Kurtuluş Savaşı sırasında Batı Cephesi nde kazanılan ilk düzenli ordu zaferi, TBMM nin uluslararası alanda saygınlığını artırmıştır.', 'Sözü edilen bu ilk askeri başarı aşağıdakilerden hangisidir?', 'I. İnönü Muharebesi', ['Sakarya Meydan Muharebesi', 'Büyük Taarruz', 'Kütahya-Eskişehir Savaşları', 'Başkomutanlık Meydan Muharebesi'], 'Düzenli ordunun Batı Cephesi ndeki ilk zaferi I. İnönü Muharebesi dir (Ocak 1921).'],
+                ['Coğrafya - İklim Bilgisi', 'Türkiye de yazların sıcak ve kurak, kışların ılık ve yağışlı geçtiği; doğal bitki örtüsünün maki olduğu iklim tipi kıyı bölgelerimizde görülür.', 'Yukarıda özellikleri verilen iklim tipi aşağıdakilerden hangisidir?', 'Akdeniz İklimi', ['Karadeniz İklimi', 'Karasal İklim', 'Sert Karasal İklim', 'Muson İklimi'], 'Yazları kurak, kışları ılık-yağışlı ve bitki örtüsü maki olan iklim Akdeniz iklimidir.'],
+                ['Coğrafya - Yer Şekilleri', 'Akarsuların taşıdıkları alüvyonları denize döküldükleri kıyı kesiminde biriktirmesiyle verimli tarım ovaları oluşur.', 'Aşağıdakilerden hangisi Türkiye deki delta ovalarına örnek gösterilebilir?', 'Çukurova', ['Konya Ovası', 'Erzurum Ovası', 'Iğdır Ovası', 'Harran Ovası'], 'Seyhan ve Ceyhan nehirlerinin oluşturduğu Çukurova, Türkiye nin en büyük delta ovasıdır.'],
+                ['Coğrafya - Nüfus', 'Bir ülkede doğum oranlarının yüksek, ortalama yaşam süresinin kısa ve genç nüfus oranının fazla olması o ülkenin gelişmişlik düzeyi hakkında bilgi verir.', 'Bu özelliklere sahip bir ülkenin nüfus piramidi aşağıdakilerden hangisine benzer?', 'Tabanı geniş, tavanı dar üçgen piramit', ['Arı kovanı piramidi', 'Çan şekilli piramit', 'Tabanı hızla daralan asimetrik piramit', 'Silindirik piramit'], 'Yüksek doğum ve düşük yaşam süresi tabanı geniş, tavanı dar üçgen nüfus piramidini oluşturur.'],
+                ['Felsefe - Bilgi Felsefesi', 'Doğru bilginin kaynağının duyu organlarımız ve deneyimlerimiz olduğunu, insan zihninin doğuştan "boş bir levha" (tabula rasa) gibi olduğunu savunan yaklaşımdır.', 'Yukarıda açıklanan bilgi felsefesi akımı aşağıdakilerden hangisidir?', 'Empirizm (Deneycilik)', ['Rasyonalizm (Akılcılık)', 'Entüisyonizm (Sezgicilik)', 'Septisizm (Şüphecilik)', 'Kritisizm (Eleştiricilik)'], 'John Locke un "tabula rasa" kavramıyla özdeşleşen deneyci bilgi akımı Empirizm dir.'],
+                ['Felsefe - Varlık Felsefesi', 'Felsefe tarihinde "Değişmeyen tek şey değişimin kendisidir." sözüyle evrenin sürekli bir akış ve oluş içinde olduğunu savunan İlk Çağ filozofu tanınmaktadır.', 'Bu görüşü savunan filozof aşağıdakilerden hangisidir?', 'Herakleitos', ['Parmenides', 'Platon', 'Aristoteles', 'Descartes'], 'Herakleitos, varlığın sürekli bir değişim (oluş) içinde olduğunu savunmuştur.'],
+                ['Din Kültürü - İslam Düşüncesi', 'İslam dininde insanın akıl ve iradesiyle yaptığı davranışlardan sorumlu tutulabilmesi için ergenlik çağına ulaşmış ve akıl sağlığının yerinde olması gerekir.', 'Bu şartları taşıyan ve dini emirlerden sorumlu olan kimseye ne ad verilir?', 'Mükellef', ['Müctehid', 'Müfessir', 'Muhaddis', 'Müezzin'], 'Akıl baliğ olup dini sorumluluk taşıyan bireye "mükellef" denir.'],
+                ['Din Kültürü - İbadetler', 'İslam da nisap miktarı mala sahip olan zengin Müslümanların yılda bir kez mallarının belli bir oranını ihtiyaç sahiplerine vermesi farz kılınmıştır.', 'Toplumsal dayanışmayı güçlendiren bu mali ibadet aşağıdakilerden hangisidir?', 'Zekât', ['Umre', 'İtikâf', 'Teravih', 'Kurban'], 'Zekât, İslam ın beş şartından biri olan ve sosyal adaleti sağlayan farz mali ibadettir.'],
+                ['Coğrafya - Türkiye Konumu', 'Türkiye, 36°-42° Kuzey paralelleri ile 26°-45° Doğu meridyenleri arasında yer almaktadır.', 'Aşağıdakilerden hangisi Türkiye nin mutlak (matematik) konumunun sonuçlarından biridir?', 'Dört mevsimin belirgin olarak yaşanması', ['Üç tarafının denizlerle çevrili olması', 'Ortalama yükseltisinin fazla olması', 'İstanbul ve Çanakkale boğazlarına sahip olması', 'Yer altı kaynakları bakımından zengin olması'], 'Orta kuşakta yer alması nedeniyle dört mevsimin belirgin yaşanması mutlak konum sonucudur.']
+            ];
+
+            for (let i = 0; i < 250; i++) {
+                const mod = i % 4;
+                const target = i % 5;
+
+                if (mod === 0) {
+                    // Coğrafya - Yükselti Sıcaklık (Her 200 m de 1 °C azalır)
+                    const h1 = ((i % 4) + 1) * 200;
+                    const diffH = ((i % 6) + 3) * 200;
+                    const h2 = h1 + diffH;
+                    const t1 = 18 + (i % 10);
+                    const t2 = t1 - (diffH / 200);
+                    const res = makeUniqueNumericOptions(t2, [-4, -2, 2, 4, 6], '°C', target);
+                    pushQ(
+                        'Sosyal Bilimler',
+                        'Coğrafya - Sıcaklık ve Yükselti',
+                        `Troposferde yükseldikçe sıcaklık her 200 metrede ortalama 1 °C azalır. ${h1} metre yükseltideki bir merkezde gerçek sıcaklık ${t1} °C ölçülmüştür.`,
+                        `Buna göre aynı enlemdeki ${h2} metre yükseltide bulunan bir merkezin sıcaklığı kaç °C olur?`,
+                        res.options,
+                        res.answer,
+                        `Yükselti farkı ${h2} - ${h1} = ${diffH} m dir. ${diffH} / 200 = ${diffH / 200} °C azalacağından ${t1} - ${diffH / 200} = ${t2} °C bulunur.`
+                    );
+                } else if (mod === 1) {
+                    // Coğrafya - Yerel Saat (Her meridyen 4 dk)
+                    const m1 = 26 + (i % 10);
+                    const diffM = 15; // 1 saat
+                    const m2 = m1 + diffM;
+                    const hour = 9 + (i % 8);
+                    const ansHour = hour + 1;
+                    const optsBase = [
+                        `${String(ansHour).padStart(2, '0')}:00`,
+                        `${String(ansHour - 2).padStart(2, '0')}:00`,
+                        `${String(ansHour - 1).padStart(2, '0')}:30`,
+                        `${String(ansHour + 1).padStart(2, '0')}:00`,
+                        `${String(ansHour + 2).padStart(2, '0')}:00`
+                    ];
+                    const rot = rotateOptions(optsBase, 0, target);
+                    pushQ(
+                        'Sosyal Bilimler',
+                        'Coğrafya - Yerel Saat',
+                        `Ardışık iki meridyen arasında 4 dakikalık yerel saat farkı vardır. ${m1}° Doğu meridyeninde yerel saat ${String(hour).padStart(2, '0')}:00 dir.`,
+                        `Buna göre ${m2}° Doğu meridyeninde aynı anda yerel saat kaçtır?`,
+                        rot.options,
+                        rot.answer,
+                        `Meridyen farkı ${m2} - ${m1} = ${diffM}. ${diffM} × 4 dk = 60 dk (1 saat). Daha doğuda saat ileri olduğundan ${String(ansHour).padStart(2, '0')}:00 olur.`
+                    );
+                } else if (mod === 2) {
+                    // Coğrafya - Harita Ölçeği
+                    const cm = (i % 7) + 3;
+                    const scaleKm = ((i % 4) + 2) * 5; // 10, 15, 20, 25 km
+                    const realKm = cm * scaleKm;
+                    const scaleStr = `1 / ${(scaleKm * 100000).toLocaleString('tr-TR')}`;
+                    const res = makeUniqueNumericOptions(realKm, [-20, -10, 10, 20, 30], 'km', target);
+                    pushQ(
+                        'Sosyal Bilimler',
+                        'Coğrafya - Harita Bilgisi',
+                        `${scaleStr} ölçekli bir haritada iki kent arasındaki kuş uçuşu uzaklık ${cm} cm olarak ölçülüyor.`,
+                        'Buna göre bu iki kent arasındaki gerçek uzaklık kaç km dir?',
+                        res.options,
+                        res.answer,
+                        `Ölçek paydasından 5 sıfır atıldığında 1 cm = ${scaleKm} km olur. Gerçek uzaklık ${cm} × ${scaleKm} = ${realKm} km dir.`
+                    );
+                } else {
+                    const item = sosKavramlar[(i * 5) % sosKavramlar.length];
+                    const rot = rotateOptions([item[3], ...item[4]], 0, target);
+                    pushQ('Sosyal Bilimler', item[0], item[1], item[2], rot.options, rot.answer, item[5]);
+                }
+            }
+
+            return bank;
+        }
+
+        const QUESTION_BANK = buildQuestionBank();
+
+        // ---------- 2. UYGULAMA DURUMU ----------
+        const state = {
+            durationMinutes: 1,
+            subject: 'Karışık',
+            soundEnabled: true,
+            bestNet: parseFloat(localStorage.getItem(STORAGE_BEST_NET) || '0') || 0,
+
+            // Oturum durumu
+            inQuiz: false,
+            pool: [],
+            usedIds: new Set(),
+            currentQuestion: null,
+            questionIndex: 0,
+            answered: false,
+            correctCount: 0,
+            wrongCount: 0,
+            subjectStats: {},
+            wrongHistory: [],
+
+            // Soru başına sayaç
+            timeLeft: 60,
+            timerInterval: null,
+
+            // Bildirim durumu
+            notifEnabled: false,
+            notifIntervalMin: 5,
+            notifTimerId: null,
+            pendingNotifQuestionId: null,
+            nextNotifAt: 0
+        };
+
+        // ---------- 3. SES MOTORU (WEB AUDIO API) ----------
+        let audioCtx = null;
+        function playTone(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(145, now + 0.22);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'notif') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.09);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (_) {}
+        }
+
+        // ---------- 4. YARDIMCI FONKSİYONLAR ----------
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showScreen(id) {
+            ['screen-home', 'screen-quiz', 'screen-result'].forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.classList.toggle('hidden', s !== id);
+            });
+            refreshIcons();
+        }
+
+        function getFilteredQuestions(subject) {
+            if (!subject || subject === 'Karışık') return QUESTION_BANK;
+            return QUESTION_BANK.filter(q => q.subject === subject);
+        }
+
+        function pickRandomQuestion(subject) {
+            const list = getFilteredQuestions(subject);
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function formatTime(sec) {
+            const s = Math.max(0, sec);
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        // ---------- 5. CAPACITOR / WEB / UYGULAMA İÇİ BİLDİRİM SİSTEMİ ----------
+        function getCapacitorLocalNotifs() {
+            try {
+                return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
+                    ? window.Capacitor.Plugins.LocalNotifications
+                    : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function hasWebNotificationSupport() {
+            return typeof window !== 'undefined' && 'Notification' in window && window.isSecureContext;
+        }
+
+        function detectNotifMode() {
+            if (getCapacitorLocalNotifs()) return 'capacitor';
+            if (hasWebNotificationSupport()) return 'web';
+            return 'inapp';
+        }
+
+        function updateNotifUI() {
+            const mode = detectNotifMode();
+            const badge = document.getElementById('notif-mode-badge');
+            const toggleBtn = document.getElementById('btn-notif-toggle');
+            const knob = document.getElementById('notif-toggle-knob');
+            const statusText = document.getElementById('notif-status-text');
+
+            if (badge) {
+                if (mode === 'capacitor') {
+                    badge.textContent = state.notifEnabled ? 'Android Bildirimi Aktif (Kapalıyken de çalışır)' : 'Android Yerel Bildirim Hazır';
+                } else if (mode === 'web') {
+                    badge.textContent = state.notifEnabled ? 'Tarayıcı Bildirimi Aktif' : 'Tarayıcı Bildirimi Hazır';
+                } else {
+                    badge.textContent = state.notifEnabled ? 'Uygulama İçi Bildirim Aktif' : 'Uygulama İçi Bildirim Hazır';
+                }
+            }
+
+            if (toggleBtn && knob) {
+                if (state.notifEnabled) {
+                    toggleBtn.classList.remove('bg-slate-300');
+                    toggleBtn.classList.add('bg-gradient-to-r', 'from-indigo-600', 'to-fuchsia-600');
+                    knob.classList.remove('translate-x-1');
+                    knob.classList.add('translate-x-6');
+                } else {
+                    toggleBtn.classList.add('bg-slate-300');
+                    toggleBtn.classList.remove('bg-gradient-to-r', 'from-indigo-600', 'to-fuchsia-600');
+                    knob.classList.add('translate-x-1');
+                    knob.classList.remove('translate-x-6');
+                }
+            }
+
+            document.querySelectorAll('.notif-min-btn').forEach(btn => {
+                const m = parseInt(btn.getAttribute('data-notif-min'), 10);
+                if (m === state.notifIntervalMin) {
+                    btn.className = 'notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-extrabold border-2 border-fuchsia-500 bg-fuchsia-50 text-fuchsia-700 transition';
+                } else {
+                    btn.className = 'notif-min-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition';
+                }
+            });
+
+            if (statusText) {
+                if (state.notifEnabled) {
+                    if (mode === 'capacitor') {
+                        statusText.textContent = `Her ${state.notifIntervalMin} dakikada bir uygulama kapalıyken bile "Yeni sorunuz var" bildirimi gönderilecek.`;
+                    } else if (mode === 'web') {
+                        statusText.textContent = `Her ${state.notifIntervalMin} dakikada bir "${state.subject}" dersinden "Yeni sorunuz var" bildirimi gönderilecek.`;
+                    } else {
+                        statusText.textContent = `Uygulama içi bildirim açık: Her ${state.notifIntervalMin} dakikada bir üstten "Yeni sorunuz var" bildirimi gelir.`;
+                    }
+                } else {
+                    statusText.textContent = 'Açıldığında belirlediğin dakikada "Yeni sorunuz var" bildirimi gelir; dokununca o soruya gider.';
+                }
+            }
+        }
+
+        function saveNotifConfig() {
+            try {
+                localStorage.setItem(STORAGE_NOTIF_CFG, JSON.stringify({
+                    enabled: state.notifEnabled,
+                    intervalMin: state.notifIntervalMin
+                }));
+            } catch (_) {}
+        }
+
+        function showInAppBanner(question) {
+            state.pendingNotifQuestionId = question.id;
+            const banner = document.getElementById('inapp-notif-banner');
+            const textEl = document.getElementById('inapp-notif-text');
+            if (textEl) {
+                textEl.textContent = `${question.subject} • ${question.topic} — Açmak için dokun!`;
+            }
+            if (banner) {
+                banner.classList.remove('hidden');
+            }
+            playTone('notif');
+            refreshIcons();
+        }
+
+        async function scheduleCapacitorNotifications() {
+            const LocalNotifications = getCapacitorLocalNotifs();
+            if (!LocalNotifications) return false;
+            try {
+                const perm = await LocalNotifications.requestPermissions();
+                if (perm.display !== 'granted') return false;
+
+                // Önceki planlı bildirimleri temizle
+                const pending = await LocalNotifications.getPending();
+                if (pending && pending.notifications && pending.notifications.length > 0) {
+                    await LocalNotifications.cancel({ notifications: pending.notifications });
+                }
+
+                // Uygulama kapalıyken de gelmesi için sıradaki 12 periyodu önceden planla
+                const notifications = [];
+                const now = Date.now();
+                for (let k = 1; k <= 12; k++) {
+                    const q = pickRandomQuestion(state.subject);
+                    notifications.push({
+                        id: 1000 + k,
+                        title: 'Yeni sorunuz var',
+                        body: `${q.subject} (${q.topic}) — Çözmek için dokun!`,
+                        schedule: { at: new Date(now + k * state.notifIntervalMin * 60 * 1000), allowWhileIdle: true },
+                        extra: { questionId: q.id }
+                    });
+                }
+                await LocalNotifications.schedule({ notifications });
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function cancelCapacitorNotifications() {
+            const LocalNotifications = getCapacitorLocalNotifs();
+            if (!LocalNotifications) return;
+            try {
+                const pending = await LocalNotifications.getPending();
+                if (pending && pending.notifications && pending.notifications.length > 0) {
+                    await LocalNotifications.cancel({ notifications: pending.notifications });
+                }
+            } catch (_) {}
+        }
+
+        function fireNotificationNow(isTest) {
+            const q = pickRandomQuestion(state.subject);
+            state.pendingNotifQuestionId = q.id;
+            const bodyText = `${q.subject} (${q.topic}) — Çözmek için dokun!`;
+
+            const LocalNotifications = getCapacitorLocalNotifs();
+            if (LocalNotifications && isTest) {
+                LocalNotifications.schedule({
+                    notifications: [{
+                        id: 9999,
+                        title: 'Yeni sorunuz var',
+                        body: bodyText,
+                        schedule: { at: new Date(Date.now() + 1200) },
+                        extra: { questionId: q.id }
+                    }]
+                }).catch(() => showInAppBanner(q));
+                showInAppBanner(q);
+                return;
+            }
+
+            if (hasWebNotificationSupport() && Notification.permission === 'granted') {
+                try {
+                    const n = new Notification('Yeni sorunuz var', {
+                        body: bodyText,
+                        tag: 'ceptedeneme-soru-' + q.id
+                    });
+                    n.onclick = function () {
+                        window.focus();
+                        window.openQuestionFromNotification(q.id);
+                        n.close();
+                    };
+                } catch (_) {
+                    // Android Chrome ServiceWorker üzerinden bildirim isterse uygulama içi bandı da göster
+                }
+            }
+            showInAppBanner(q);
+        }
+
+        function restartNotifScheduler() {
+            if (state.notifTimerId) {
+                clearInterval(state.notifTimerId);
+                state.notifTimerId = null;
+            }
+
+            if (!state.notifEnabled) {
+                cancelCapacitorNotifications();
+                return;
+            }
+
+            if (getCapacitorLocalNotifs()) {
+                scheduleCapacitorNotifications();
+            }
+
+            const ms = state.notifIntervalMin * 60 * 1000;
+            state.nextNotifAt = Date.now() + ms;
+            state.notifTimerId = setInterval(() => {
+                state.nextNotifAt = Date.now() + ms;
+                fireNotificationNow(false);
+            }, ms);
+        }
+
+        // ---------- 6. SORU VE SAYAÇ YÖNETİMİ ----------
+        function stopQuestionTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const disp = document.getElementById('timer-display');
+            const badge = document.getElementById('timer-badge');
+            if (disp) disp.textContent = formatTime(state.timeLeft);
+            if (badge) {
+                if (state.timeLeft <= 10 && !state.answered) {
+                    badge.classList.add('timer-danger');
+                } else {
+                    badge.classList.remove('timer-danger');
+                }
+            }
+        }
+
+        function startQuestionTimer() {
+            stopQuestionTimer();
+            state.timeLeft = state.durationMinutes * 60;
+            updateTimerDisplay();
+
+            state.timerInterval = setInterval(() => {
+                if (state.answered) {
+                    stopQuestionTimer();
+                    return;
+                }
+                state.timeLeft--;
+                updateTimerDisplay();
+                if (state.timeLeft <= 0) {
+                    stopQuestionTimer();
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            if (state.answered || !state.currentQuestion) return;
+            state.answered = true;
+            const q = state.currentQuestion;
+            state.wrongCount++;
+            recordSubjectStat(q.subject, false);
+            state.wrongHistory.push({
+                question: q,
+                selectedIdx: -1
+            });
+            updateHeaderStats();
+            playTone('wrong');
+
+            const btns = document.querySelectorAll('#options-container button');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.style.backgroundColor = '#16a34a';
+                    btn.style.color = '#ffffff';
+                    btn.style.borderColor = '#15803d';
+                    btn.classList.add('animate-pop');
+                } else {
+                    btn.style.opacity = '0.55';
+                }
+            });
+
+            showFeedback('timeout', q);
+        }
+
+        function recordSubjectStat(subject, isCorrect) {
+            if (!state.subjectStats[subject]) {
+                state.subjectStats[subject] = { correct: 0, wrong: 0 };
+            }
+            if (isCorrect) state.subjectStats[subject].correct++;
+            else state.subjectStats[subject].wrong++;
+        }
+
+        function updateHeaderStats() {
+            const cEl = document.getElementById('stat-correct');
+            const wEl = document.getElementById('stat-wrong');
+            if (cEl) cEl.textContent = state.correctCount;
+            if (wEl) wEl.textContent = state.wrongCount;
+        }
+
+        function showFeedback(mode, q) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const exp = document.getElementById('feedback-explanation');
+            const nextWrap = document.getElementById('next-action-wrap');
+
+            if (!box || !title || !exp) return;
+
+            box.className = 'rounded-2xl p-4 border-2 shadow-sm transition-all';
+            if (mode === 'correct') {
+                box.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                icon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>';
+                title.textContent = 'Harika! Doğru Cevap.';
+            } else if (mode === 'timeout') {
+                box.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-950');
+                icon.innerHTML = '<i data-lucide="alarm-clock-off" class="w-5 h-5 text-amber-600"></i>';
+                title.textContent = `Süre Doldu! Doğru Cevap: ${LETTERS[q.answer]}`;
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                icon.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>';
+                title.textContent = `Yanlış! Doğru Cevap: ${LETTERS[q.answer]}`;
+            }
+
+            exp.textContent = q.explanation;
+            box.classList.remove('hidden');
+            if (nextWrap) nextWrap.classList.remove('hidden');
+            refreshIcons();
+
+            // Açıklama ve Sonraki Soru butonunu görünür alana kaydır
+            const scrollArea = document.getElementById('quiz-scroll-area');
+            if (scrollArea) {
+                setTimeout(() => {
+                    scrollArea.scrollTo({ top: scrollArea.scrollHeight, behavior: 'smooth' });
+                }, 60);
+            }
+        }
+
+        function renderQuestion(q) {
+            state.currentQuestion = q;
+            state.answered = false;
+            state.questionIndex++;
+
+            // Eski geri bildirimi tamamen temizle
+            const fbBox = document.getElementById('feedback-box');
+            const nextWrap = document.getElementById('next-action-wrap');
+            if (fbBox) fbBox.classList.add('hidden');
+            if (nextWrap) nextWrap.classList.add('hidden');
+
+            const card = document.getElementById('question-card');
+            if (card) {
+                card.classList.remove('question-enter');
+                void card.offsetWidth;
+                card.classList.add('question-enter');
+            }
+
+            document.getElementById('osym-subject-title').textContent = q.subject.toLocaleUpperCase('tr-TR');
+            document.getElementById('osym-topic-label').textContent = q.topic;
+            document.getElementById('question-number').textContent = `${state.questionIndex}.`;
+            document.getElementById('question-text').textContent = q.text;
+            document.getElementById('question-stem').textContent = q.stem;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'osym-option-btn w-full text-left px-2.5 py-2 flex items-start gap-2 cursor-pointer';
+                btn.innerHTML = `<span class="font-bold shrink-0">${LETTERS[idx]})</span><span class="flex-1">${optText}</span>`;
+                btn.onclick = () => handleAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            const scrollArea = document.getElementById('quiz-scroll-area');
+            if (scrollArea) scrollArea.scrollTop = 0;
+
+            startQuestionTimer();
+        }
+
+        function loadNextQuestion(forcedQuestion) {
+            let q = forcedQuestion || null;
+            if (!q) {
+                const available = state.pool.filter(item => !state.usedIds.has(item.id));
+                if (available.length === 0) {
+                    state.usedIds.clear();
+                    q = state.pool[Math.floor(Math.random() * state.pool.length)];
+                } else {
+                    q = available[Math.floor(Math.random() * available.length)];
+                }
+            }
+            state.usedIds.add(q.id);
+            renderQuestion(q);
+        }
+
+        function handleAnswer(selectedIdx) {
+            if (state.answered || !state.currentQuestion) return;
+            state.answered = true;
+            stopQuestionTimer();
+
+            const q = state.currentQuestion;
+            const isCorrect = (selectedIdx === q.answer);
+
+            if (isCorrect) {
+                state.correctCount++;
+                playTone('correct');
+            } else {
+                state.wrongCount++;
+                state.wrongHistory.push({
+                    question: q,
+                    selectedIdx
+                });
+                playTone('wrong');
+            }
+            recordSubjectStat(q.subject, isCorrect);
+            updateHeaderStats();
+
+            const btns = document.querySelectorAll('#options-container button');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.style.backgroundColor = '#16a34a';
+                    btn.style.color = '#ffffff';
+                    btn.style.borderColor = '#15803d';
+                    btn.classList.add('animate-pop');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.style.backgroundColor = '#dc2626';
+                    btn.style.color = '#ffffff';
+                    btn.style.borderColor = '#b91c1c';
+                    btn.classList.add('animate-shake');
+                } else {
+                    btn.style.opacity = '0.55';
+                }
+            });
+
+            showFeedback(isCorrect ? 'correct' : 'wrong', q);
+        }
+
+        function renderResultScreen() {
+            stopQuestionTimer();
+            state.inQuiz = false;
+
+            const total = state.correctCount + state.wrongCount;
+            const net = state.correctCount - (state.wrongCount / 4);
+            const acc = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+
+            document.getElementById('result-net').textContent = net.toFixed(2);
+            document.getElementById('res-correct').textContent = state.correctCount;
+            document.getElementById('res-wrong').textContent = state.wrongCount;
+            document.getElementById('res-accuracy').textContent = `%${acc}`;
+
+            const sub = document.getElementById('result-subtitle');
+            if (total === 0) sub.textContent = 'Henüz soru çözmedin, hadi tekrar deneyelim!';
+            else if (acc >= 80) sub.textContent = 'Muhteşem performans! TYT hedefine çok yakınsın.';
+            else if (acc >= 50) sub.textContent = 'İyi gidiyorsun! Yanlışlarını inceleyerek hızlanabilirsin.';
+            else sub.textContent = 'Güzel bir ısınma oldu, hatalarından öğrenip tekrar dene!';
+
+            const recBadge = document.getElementById('result-record-badge');
+            if (total > 0 && net > state.bestNet) {
+                state.bestNet = net;
+                try { localStorage.setItem(STORAGE_BEST_NET, net.toFixed(2)); } catch (_) {}
+                recBadge.classList.remove('hidden');
+            } else {
+                recBadge.classList.add('hidden');
+            }
+            document.getElementById('home-best-net').textContent = state.bestNet.toFixed(2);
+
+            // Ders bazlı performans
+            const breakdown = document.getElementById('result-subject-breakdown');
+            breakdown.innerHTML = '';
+            const entries = Object.entries(state.subjectStats);
+            if (entries.length === 0) {
+                breakdown.innerHTML = '<p class="text-slate-400 font-medium">Henüz çözülmüş soru bulunmuyor.</p>';
+            } else {
+                entries.forEach(([subj, st]) => {
+                    const sNet = (st.correct - st.wrong / 4).toFixed(2);
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100';
+                    row.innerHTML = `
+                        <span class="font-bold text-slate-700">${subj}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-600 font-bold">${st.correct}D</span>
+                            <span class="text-rose-600 font-bold">${st.wrong}Y</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 font-extrabold">${sNet} Net</span>
+                        </div>
+                    `;
+                    breakdown.appendChild(row);
+                });
+            }
+
+            // Yanlışları inceleme bölümü
+            const wrongSection = document.getElementById('wrong-review-section');
+            const wrongList = document.getElementById('wrong-review-list');
+            const wrongCountEl = document.getElementById('wrong-review-count');
+            const chevron = document.getElementById('wrong-review-chevron');
+
+            wrongList.innerHTML = '';
+            wrongList.classList.add('hidden');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+
+            if (state.wrongHistory.length > 0) {
+                wrongSection.classList.remove('hidden');
+                wrongCountEl.textContent = state.wrongHistory.length;
+                state.wrongHistory.forEach((item, idx) => {
+                    const q = item.question;
+                    const chosenLabel = item.selectedIdx >= 0 ? `${LETTERS[item.selectedIdx]}) ${q.options[item.selectedIdx]}` : 'Süre Doldu (Boş)';
+                    const div = document.createElement('div');
+                    div.className = 'p-3 rounded-xl bg-rose-50/60 border border-rose-200 text-xs space-y-1';
+                    div.innerHTML = `
+                        <div class="font-extrabold text-slate-800">${idx + 1}. ${q.subject} • ${q.topic}</div>
+                        <p class="text-slate-700 leading-snug">${q.text} <strong>${q.stem}</strong></p>
+                        <div class="text-rose-700 font-bold">Senin Cevabın: ${chosenLabel}</div>
+                        <div class="text-emerald-700 font-bold">Doğru Cevap: ${LETTERS[q.answer]}) ${q.options[q.answer]}</div>
+                        <p class="text-slate-600 italic pt-0.5">${q.explanation}</p>
+                    `;
+                    wrongList.appendChild(div);
+                });
+            } else {
+                wrongSection.classList.add('hidden');
+            }
+
+            showScreen('screen-result');
+        }
+
+        // ---------- 7. GLOBAL BUTON İŞLEYİCİLERİ (WINDOW) ----------
+        window.selectDuration = function (minutes) {
+            state.durationMinutes = minutes;
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                const d = parseInt(btn.getAttribute('data-duration'), 10);
+                if (d === minutes) {
+                    btn.className = 'duration-btn group relative rounded-2xl p-3 border-2 transition-all duration-150 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 to-fuchsia-600 text-white border-transparent shadow-lg shadow-indigo-500/25 scale-[1.02]';
+                } else {
+                    btn.className = 'duration-btn group relative rounded-2xl p-3 border-2 transition-all duration-150 flex flex-col items-center justify-center bg-white text-slate-700 border-slate-200 hover:border-indigo-300';
+                }
+            });
+        };
+
+        window.selectSubject = function (subject) {
+            state.subject = subject;
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                const s = btn.getAttribute('data-subject');
+                const isMixed = s === 'Karışık';
+                const colSpan = isMixed ? 'col-span-2 justify-between' : 'gap-2.5';
+                if (s === subject) {
+                    btn.className = `subject-btn ${colSpan} rounded-2xl p-3 border-2 transition-all flex items-center bg-indigo-50/90 border-indigo-500 text-indigo-950 shadow-md shadow-indigo-500/15`;
+                } else {
+                    btn.className = `subject-btn ${colSpan} rounded-2xl p-3 border-2 transition-all flex items-center bg-white border-slate-200 text-slate-700 hover:border-indigo-300`;
+                }
+            });
+
+            const count = getFilteredQuestions(subject).length;
+            const countEl = document.getElementById('home-pool-count');
+            if (countEl) countEl.textContent = `${count} Özgün Soru`;
+
+            if (state.notifEnabled && getCapacitorLocalNotifs()) {
+                scheduleCapacitorNotifications();
+            }
+            updateNotifUI();
+        };
+
+        window.toggleSound = function () {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (icon) {
+                icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+                refreshIcons();
+            }
+        };
+
+        window.selectNotifInterval = function (min) {
+            state.notifIntervalMin = min;
+            saveNotifConfig();
+            updateNotifUI();
+            if (state.notifEnabled) restartNotifScheduler();
+        };
+
+        window.toggleNotifications = async function () {
+            if (!state.notifEnabled) {
+                const mode = detectNotifMode();
+                if (mode === 'capacitor') {
+                    await scheduleCapacitorNotifications();
+                } else if (mode === 'web' && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); } catch (_) {}
+                }
+                state.notifEnabled = true;
+            } else {
+                state.notifEnabled = false;
+            }
+            saveNotifConfig();
+            updateNotifUI();
+            restartNotifScheduler();
+        };
+
+        window.triggerTestNotification = function () {
+            fireNotificationNow(true);
+        };
+
+        window.dismissInAppBanner = function () {
+            const banner = document.getElementById('inapp-notif-banner');
+            if (banner) banner.classList.add('hidden');
+        };
+
+        window.openPendingNotifQuestion = function () {
+            window.dismissInAppBanner();
+            if (state.pendingNotifQuestionId) {
+                window.openQuestionFromNotification(state.pendingNotifQuestionId);
+            }
+        };
+
+        window.openQuestionFromNotification = function (questionId) {
+            const found = QUESTION_BANK.find(q => q.id === Number(questionId)) || pickRandomQuestion(state.subject);
+            state.inQuiz = true;
+            state.pool = getFilteredQuestions(state.subject);
+            state.usedIds = new Set();
+            state.questionIndex = 0;
+            state.correctCount = 0;
+            state.wrongCount = 0;
+            state.subjectStats = {};
+            state.wrongHistory = [];
+            updateHeaderStats();
+            showScreen('screen-quiz');
+            loadNextQuestion(found);
+        };
+
+        window.startQuiz = function () {
+            state.inQuiz = true;
+            state.pool = getFilteredQuestions(state.subject);
+            state.usedIds = new Set();
+            state.questionIndex = 0;
+            state.correctCount = 0;
+            state.wrongCount = 0;
+            state.subjectStats = {};
+            state.wrongHistory = [];
+            updateHeaderStats();
+            showScreen('screen-quiz');
+            loadNextQuestion();
+        };
+
+        window.manualNextQuestion = function () {
+            if (!state.inQuiz) return;
+            loadNextQuestion();
+        };
+
+        window.openFinishConfirm = function () {
+            document.getElementById('finish-modal').classList.remove('hidden');
+        };
+
+        window.closeFinishConfirm = function () {
+            document.getElementById('finish-modal').classList.add('hidden');
+        };
+
+        window.confirmFinishQuiz = function () {
+            window.closeFinishConfirm();
+            renderResultScreen();
+        };
+
+        window.goHome = function () {
+            stopQuestionTimer();
+            state.inQuiz = false;
+            showScreen('screen-home');
+        };
+
+        window.toggleWrongReviewList = function () {
+            const list = document.getElementById('wrong-review-list');
+            const chevron = document.getElementById('wrong-review-chevron');
+            if (!list) return;
+            const isHidden = list.classList.contains('hidden');
+            list.classList.toggle('hidden');
+            if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        };
+
+        // ---------- 8. BAŞLATMA & OLAY DİNLEYİCİLERİ ----------
+        function initApp() {
+            document.getElementById('home-best-net').textContent = state.bestNet.toFixed(2);
+            window.selectDuration(1);
+            window.selectSubject('Karışık');
+
+            // Kayıtlı bildirim ayarlarını yükle
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_NOTIF_CFG) || 'null');
+                if (saved) {
+                    state.notifIntervalMin = saved.intervalMin || 5;
+                    state.notifEnabled = Boolean(saved.enabled);
+                }
+            } catch (_) {}
+            updateNotifUI();
+            if (state.notifEnabled) restartNotifScheduler();
+
+            // Capacitor bildirime tıklama dinleyicisi (uygulama kapalıyken tıklanınca direkt o soruyu açar)
+            const LocalNotifications = getCapacitorLocalNotifs();
+            if (LocalNotifications && typeof LocalNotifications.addListener === 'function') {
+                LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+                    const qId = action && action.notification && action.notification.extra && action.notification.extra.questionId;
+                    if (qId) window.openQuestionFromNotification(qId);
+                });
+            }
+
+            // Sekme arka plandan döndüğünde zamanı geçmiş bildirim varsa yakala
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && state.notifEnabled && state.nextNotifAt > 0 && Date.now() >= state.nextNotifAt) {
+                    state.nextNotifAt = Date.now() + state.notifIntervalMin * 60 * 1000;
+                    fireNotificationNow(false);
+                }
+            });
+
+            // Klavye kısayolu (Enter / Boşluk ile sonraki soru)
+            document.addEventListener('keydown', (e) => {
+                if (state.inQuiz && state.answered && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    window.manualNextQuestion();
+                }
+            });
+
+            // URL parametresiyle (?q=123) doğrudan soruya git
+            const params = new URLSearchParams(window.location.search);
+            const qParam = params.get('q');
+
+            // Splash ekranını yumuşakça kapat
+            const splash = document.getElementById('splash-screen');
+            setTimeout(() => {
+                if (splash) {
+                    splash.classList.add('splash-exit');
+                    setTimeout(() => splash.remove(), 500);
+                }
+                if (qParam) {
+                    window.openQuestionFromNotification(qParam);
+                }
+            }, 1450);
+
+            refreshIcons();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    })();
+    </script>
+</body>
+</html>
